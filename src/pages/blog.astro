@@ -2,9 +2,12 @@
 import Base from "../layouts/Base.astro"
 import SectionLabel from "../components/SectionLabel.astro"
 import PostRow from "../components/PostRow.astro"
+import TopicLinks from "../components/TopicLinks.astro"
 import { getPostsNewestFirst } from "../lib/posts"
+import { topics, postsForTopic } from "../lib/topics"
 
 const posts = await getPostsNewestFirst()
+const hubs = topics.filter((t) => postsForTopic(t, posts).length > 0)
 ---
 
 <Base
@@ -16,7 +19,11 @@ const posts = await getPostsNewestFirst()
     { name: "Blog", item: "/blog/" },
   ]}
 >
-  <div class="mt-4">
+  <div class="mt-4 mb-10">
+    <SectionLabel>Topics</SectionLabel>
+    <TopicLinks topics={hubs} />
+  </div>
+  <div>
     <SectionLabel>Writing</SectionLabel>
     <div>
       {posts.map((post) => (

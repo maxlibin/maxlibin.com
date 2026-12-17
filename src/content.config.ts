@@ -12,6 +12,8 @@ const blog = defineCollection({
       excerpt: z.string(),
       // Optional hand-written meta description; falls back to a trimmed excerpt.
       description: z.string().max(160).optional(),
+      // Optional topic hub slugs (see src/lib/topics.ts); replaces the keyword match.
+      topics: z.array(z.string()).optional(),
       cover: image().optional(),
     }),
 })

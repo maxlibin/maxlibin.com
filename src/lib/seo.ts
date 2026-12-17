@@ -24,6 +24,8 @@ export type SeoProps = {
   breadcrumbs?: Breadcrumb[]
   softwareApp?: SoftwareApp
   faqs?: Faq[]
+  /** Marks the page as a CollectionPage listing these items (topic hubs). */
+  collection?: { name: string; items: { name: string; url: string }[] }
 }
 
 export type ResolvedSeo = {
@@ -132,6 +134,29 @@ export const resolveSeo = (props: SeoProps): ResolvedSeo => {
         name: faq.question,
         acceptedAnswer: { "@type": "Answer", text: faq.answer },
       })),
+    })
+  }
+
+  if (props.collection) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      url,
+      name: props.collection.name,
+      description,
+      author: person,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: props.collection.items.length,
+        itemListElement: props.collection.items.map((entry, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: entry.name,
+          url: entry.url.startsWith("http")
+            ? entry.url
+            : `${site.url}${entry.url}`,
+        })),
+      },
     })
   }
 
