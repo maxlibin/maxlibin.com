@@ -1,0 +1,62 @@
+---
+import Base from "../../layouts/Base.astro"
+import SectionLabel from "../../components/SectionLabel.astro"
+import PostRow from "../../components/PostRow.astro"
+import TopicLinks from "../../components/TopicLinks.astro"
+import { getPostsNewestFirst } from "../../lib/posts"
+import { topics, postsForTopic, type Topic } from "../../lib/topics"
+
+export const getStaticPaths = async () => {
+  const posts = await getPostsNewestFirst()
+  return topics
+    .map((topic) => ({ topic, posts: postsForTopic(topic, posts) }))
+    .filter(({ posts }) => posts.length > 0)
+    .map(({ topic, posts }) => ({
+      params: { topic: topic.slug },
+      props: { topic, posts },
+    }))
+}
+
+type Props = {
+  topic: Topic
+  posts: Awaited<ReturnType<typeof getPostsNewestFirst>>
+}
+const { topic, posts } = Astro.props
+const pathname = `/topics/${topic.slug}/`
+---
+
+<Base
+  title={`${topic.title} | Max Li Bin`}
+  description={topic.description}
+  pathname={pathname}
+  breadcrumbs={[
+    { name: "Home", item: "/" },
+    { name: "Blog", item: "/blog/" },
+    { name: "Topics", item: "/topics/" },
+    { name: topic.name, item: pathname },
+  ]}
+  collection={{
+    name: topic.title,
+    items: posts.map((post) => ({ name: post.data.title, url: `/${post.id}/` })),
+  }}
+>
+  <div class="py-8">
+    <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-fg leading-tight">
+      {topic.title}
+    </h1>
+    <p class="mt-4 text-[15px] text-muted leading-relaxed">{topic.intro}</p>
+  </div>
+
+  <div class="mb-10">
+    <TopicLinks topics={topics} label="Other topics" current={topic.slug} />
+  </div>
+
+  <div>
+    <SectionLabel>{posts.length} {posts.length === 1 ? "post" : "posts"}</SectionLabel>
+    <div>
+      {posts.map((post) => (
+        <PostRow post={post} />
+      ))}
+    </div>
+  </div>
+</Base>

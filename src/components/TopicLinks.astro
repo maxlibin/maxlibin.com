@@ -1,0 +1,24 @@
+---
+import type { Topic } from "../lib/topics"
+
+type Props = { topics: Topic[]; label?: string; current?: string }
+const { topics, label, current } = Astro.props
+---
+
+{topics.length > 0 && (
+  <nav aria-label={label ?? "Topics"} class="flex flex-wrap items-center gap-2 text-[13px]">
+    {label && <span class="text-faint mr-1">{label}</span>}
+    {topics.map((topic) => (
+      <a
+        href={`/topics/${topic.slug}/`}
+        class:list={[
+          "rounded-full border border-line px-3 py-1 transition-colors hover:text-fg",
+          current === topic.slug ? "text-fg" : "text-muted",
+        ]}
+        aria-current={current === topic.slug ? "page" : undefined}
+      >
+        {topic.name}
+      </a>
+    ))}
+  </nav>
+)}

@@ -1,0 +1,50 @@
+---
+import Base from "../../layouts/Base.astro"
+import SectionLabel from "../../components/SectionLabel.astro"
+import Row from "../../components/Row.astro"
+import { getPostsNewestFirst } from "../../lib/posts"
+import { topics, postsForTopic } from "../../lib/topics"
+
+const posts = await getPostsNewestFirst()
+const hubs = topics
+  .map((topic) => ({ topic, posts: postsForTopic(topic, posts) }))
+  .filter(({ posts }) => posts.length > 0)
+---
+
+<Base
+  title="Blog Topics: AI Coding Agents, Vibe Coding and More | Max Li Bin"
+  description="Browse Max Li Bin's writing by topic: AI coding agents, vibe coding and shipping apps solo, AI models, self-hosting, React, ReasonML and terminal tools."
+  pathname="/topics/"
+  breadcrumbs={[
+    { name: "Home", item: "/" },
+    { name: "Blog", item: "/blog/" },
+    { name: "Topics", item: "/topics/" },
+  ]}
+  collection={{
+    name: "Blog topics",
+    items: hubs.map(({ topic }) => ({ name: topic.title, url: `/topics/${topic.slug}/` })),
+  }}
+>
+  <div class="py-8">
+    <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-fg leading-tight">
+      Topics
+    </h1>
+  </div>
+
+  <SectionLabel>Browse by topic</SectionLabel>
+  <div>
+    {hubs.map(({ topic, posts }) => (
+      <Row>
+        <Fragment slot="meta">{posts.length} posts</Fragment>
+        <a href={`/topics/${topic.slug}/`} class="group block">
+          <span class="block text-fg group-hover:text-muted transition-colors">
+            {topic.title}
+          </span>
+          <span class="mt-1 block text-[13px] text-faint line-clamp-2">
+            {topic.description}
+          </span>
+        </a>
+      </Row>
+    ))}
+  </div>
+</Base>

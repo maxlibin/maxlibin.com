@@ -11,6 +11,7 @@
 ## Priority URLs
 - [Home](https://maxlibin.com/) - profile, projects, writing, and contact.
 - [Blog](https://maxlibin.com/blog/) - index of all articles and long-form writing.
+- [Topics](https://maxlibin.com/topics/) - articles grouped by topic: [AI coding agents](https://maxlibin.com/topics/ai-coding-agents/), [vibe coding](https://maxlibin.com/topics/vibe-coding/), [AI models](https://maxlibin.com/topics/ai-models/), [self-hosting](https://maxlibin.com/topics/self-hosting/), [React and JavaScript](https://maxlibin.com/topics/react-javascript/), [ReasonML and OCaml](https://maxlibin.com/topics/reasonml-ocaml/), [terminal, Git and Vim](https://maxlibin.com/topics/terminal-git-vim/).
 - [Vibe Code to Glory](https://maxlibin.com/vibe-code-to-glory/) - the 24-apps-in-12-months challenge tracker (2026), with progress and per-app detail.
 - [Forward-Deployed Engineer](https://maxlibin.com/forward-deployed-engineer/) - how Max's hands-on engineering, AI product work, and end-to-end delivery map to forward-deployed engineering roles, with shipped products and contact options.
 

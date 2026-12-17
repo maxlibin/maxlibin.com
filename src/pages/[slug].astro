@@ -8,6 +8,8 @@ import { extractFaqs } from "../lib/faqs"
 import { formatDate } from "../lib/site"
 import { toMetaDescription } from "../lib/seo"
 import { relatedPosts } from "../lib/related"
+import { topicsForPost } from "../lib/topics"
+import TopicLinks from "../components/TopicLinks.astro"
 
 export const getStaticPaths = async () => {
   const posts = await getPostsNewestFirst()
@@ -28,6 +30,7 @@ const ogImage = existsSync(`public/og/${post.id}.png`)
   ? `/og/${post.id}.png`
   : undefined
 const readNext = relatedPosts(post, allPosts)
+const postTopics = topicsForPost(post)
 ---
 
 <Base
@@ -51,6 +54,11 @@ const readNext = relatedPosts(post, allPosts)
       <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-fg leading-tight">
         {title}
       </h1>
+      {postTopics.length > 0 && (
+        <div class="mt-4">
+          <TopicLinks topics={postTopics} label="Filed under" />
+        </div>
+      )}
     </div>
 
     <!-- GEO Optimized: lead / summary -->
@@ -61,6 +69,21 @@ const readNext = relatedPosts(post, allPosts)
     <div class="text-[16px] text-muted leading-relaxed">
       <Content />
     </div>
+
+    {postTopics.length > 0 && (
+      <p class="mt-12 text-[14px] text-faint">
+        More on{" "}
+        {postTopics.map((topic, i) => (
+          <>
+            {i > 0 && (i === postTopics.length - 1 ? " and " : ", ")}
+            <a href={`/topics/${topic.slug}/`} class="text-muted hover:text-fg underline underline-offset-4">
+              {topic.name}
+            </a>
+          </>
+        ))}
+        .
+      </p>
+    )}
 
     {readNext.length > 0 && (
       <nav aria-label="Read next" class="mt-16 pt-8 border-t border-line">

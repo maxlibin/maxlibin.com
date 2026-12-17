@@ -1,4 +1,5 @@
 import type { CollectionEntry } from "astro:content"
+import { topicsForPost } from "./topics"
 
 type Post = CollectionEntry<"blog">
 
@@ -19,16 +20,20 @@ const words = (post: Post): Set<string> =>
   )
 
 /**
- * Up to `count` posts that share the most title words with `post`, newer ones
- * first on ties. Fills any gap with the newest posts so every article links on.
+ * Up to `count` posts that share the most topics and title words with `post`,
+ * newer ones first on ties. Fills any gap with the newest posts so every article links on.
  */
 export const relatedPosts = (post: Post, all: Post[], count = 3): Post[] => {
   const own = words(post)
+  const ownTopics = new Set(topicsForPost(post).map((t) => t.slug))
   const others = all.filter((p) => p.id !== post.id)
   const scored = others
     .map((p) => ({
       p,
-      score: [...words(p)].filter((w) => own.has(w)).length,
+      // A shared topic counts as much as two shared title words.
+      score:
+        [...words(p)].filter((w) => own.has(w)).length +
+        2 * topicsForPost(p).filter((t) => ownTopics.has(t.slug)).length,
     }))
     .filter((x) => x.score >= 2)
     .sort(
