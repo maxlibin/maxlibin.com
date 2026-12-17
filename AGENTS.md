@@ -3,7 +3,8 @@
 ## Project Structure & Module Organization
 This repository is an Astro-based personal site. Content is file-based; there is no external CMS.
 
-- `content/blog/<slug>.md`: blog posts (frontmatter: `title`, `date`, `modified`, `excerpt`, optional `cover`). Images for a post sit in `content/blog/<slug>/` and are referenced relatively.
+- `content/blog/<slug>.md`: blog posts (frontmatter: `title`, `date`, `modified`, `excerpt`, optional `description` (meta description, max 160 chars; defaults to the trimmed excerpt), optional `cover`). Images for a post sit in `content/blog/<slug>/` and are referenced relatively.
+- `public/og/<slug>.png`: 1200x630 share images, made by `python3 scripts/og-images.py` (needs Pillow and the Inter font). Run it after adding or retitling a post; a post without one falls back to `public/og/default.png`.
 - `content/projects.json`, `content/challenges.json`: data for the homepage Projects section and the Vibe Code to Glory page; their images live in `content/projects/` and `content/challenges/`.
 - `src/content.config.ts`: collection schemas (zod) for the three collections above.
 - `src/pages/`: routes (`index.astro`, `blog.astro`, `[slug].astro` for posts at the site root, `vibe-code-to-glory.astro`, `forward-deployed-engineer.astro`, `homeworkai/*`). `*.md.ts` endpoints emit the Markdown-for-Agents variants.
@@ -13,6 +14,7 @@ This repository is an Astro-based personal site. Content is file-based; there is
 - `src/styles/global.css`: Tailwind v4 entry, design tokens, `.post` prose styles.
 - `public/`: static files copied as-is (icons, `avatar.jpg`, `robots.txt`, `llms.txt`, `files/` attachments).
 - `netlify/edge-functions/markdown.ts`, `netlify.toml`: serves `index.md` on `Accept: text/markdown`, redirects, headers.
+- `src/pages/rss.xml.ts`: RSS feed of all posts, linked from the `<head>`.
 - `scripts/import-wordpress.mjs`: the one-off importer that produced `content/blog/` from the old WordPress site.
 - `.github/workflows/build.yml`: CI that runs `yarn install --immutable`, `yarn astro check` and `yarn build` on PRs and pushes to `master`.
 - `dist/`: generated build output (do not edit manually).
