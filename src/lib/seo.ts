@@ -16,6 +16,8 @@ export type SeoProps = {
   description?: string
   keywords?: string
   pathname?: string
+  /** Site-relative path to a 1200x630 share image. Defaults to site.image. */
+  image?: string
   article?: boolean
   datePublished?: Date
   dateModified?: Date
@@ -34,10 +36,48 @@ export type ResolvedSeo = {
   jsonLd: Record<string, unknown>[]
 }
 
+/**
+ * Turns free text (usually a post excerpt) into a meta description of at most
+ * `max` characters: Markdown stripped, whitespace collapsed, cut at a sentence
+ * end when one falls late enough, otherwise at a word boundary.
+ */
+export const toMetaDescription = (text: string, max = 155): string => {
+  const clean = text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^Introduction\s+(?=[A-Z])/, "")
+  if (clean.length <= max) return clean
+  const cut = clean.slice(0, max)
+  const sentenceEnd = Math.max(
+    cut.lastIndexOf(". "),
+    cut.lastIndexOf("? "),
+    cut.lastIndexOf("! ")
+  )
+  if (sentenceEnd >= 90) return cut.slice(0, sentenceEnd + 1)
+  const wordEnd = cut.lastIndexOf(" ")
+  return `${cut.slice(0, wordEnd > 0 ? wordEnd : max - 1).replace(/[,;:\s]+$/, "")}…`
+}
+
+const person = {
+  "@type": "Person",
+  name: site.author,
+  url: site.url,
+  jobTitle: site.jobTitle,
+  image: `${site.url}/avatar.jpg`,
+  sameAs: [
+    `https://twitter.com/${site.twitterUsername.replace("@", "")}`,
+    "https://github.com/maxlibin",
+    "https://linkedin.com/in/maxlibin",
+  ],
+  alumniOf: { "@type": "Organization", name: "Ahrefs", url: "https://ahrefs.com" },
+}
+
 export const resolveSeo = (props: SeoProps): ResolvedSeo => {
   const title = props.title ?? site.title
   const description = props.description ?? site.description
-  const image = `${site.url}${site.image}`
+  const image = `${site.url}${props.image ?? site.image}`
   const url = `${site.url}${props.pathname ?? ""}`
 
   const jsonLd: Record<string, unknown>[] = [
@@ -48,16 +88,7 @@ export const resolveSeo = (props: SeoProps): ResolvedSeo => {
       name: site.title,
       alternateName: site.title,
     },
-    {
-      "@context": "http://schema.org",
-      "@type": "Person",
-      name: site.author,
-      url: site.url,
-      sameAs: [
-        `https://twitter.com/${site.twitterUsername.replace("@", "")}`,
-        "https://github.com/maxlibin",
-      ],
-    },
+    { "@context": "http://schema.org", ...person },
   ]
 
   if (props.article) {
@@ -70,8 +101,8 @@ export const resolveSeo = (props: SeoProps): ResolvedSeo => {
       headline: title,
       image: { "@type": "ImageObject", url: image },
       description,
-      author: { "@type": "Person", name: site.author },
-      publisher: { "@type": "Person", name: site.author },
+      author: person,
+      publisher: person,
       mainEntityOfPage: { "@type": "WebPage", "@id": url },
       datePublished: props.datePublished?.toISOString(),
       dateModified: (props.dateModified ?? props.datePublished)?.toISOString(),

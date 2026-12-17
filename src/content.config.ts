@@ -10,6 +10,8 @@ const blog = defineCollection({
       date: z.coerce.date(),
       modified: z.coerce.date(),
       excerpt: z.string(),
+      // Optional hand-written meta description; falls back to a trimmed excerpt.
+      description: z.string().max(160).optional(),
       cover: image().optional(),
     }),
 })
