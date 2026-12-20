@@ -11,6 +11,21 @@
   status = 301
   force = true
 
+# The old WordPress blog at b.maxlibin.com still shows up in search with copies of
+# these posts. Once b.maxlibin.com is added to this Netlify site as a domain alias
+# (and its DNS points here), these send every old URL to the same slug on maxlibin.com.
+[[redirects]]
+  from = "https://b.maxlibin.com/feed/*"
+  to = "https://maxlibin.com/rss.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://b.maxlibin.com/*"
+  to = "https://maxlibin.com/:splat"
+  status = 301
+  force = true
+
 # Serve the sitemap at the conventional /sitemap.xml path crawlers default to.
 [[redirects]]
   from = "/sitemap.xml"
