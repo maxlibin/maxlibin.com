@@ -3,6 +3,7 @@ title: "Google Is Killing Jules — Export Before Wednesday"
 date: "2026-11-09"
 modified: 2026-11-09
 excerpt: "Google's async coding agent Jules shuts down Dec 31, and the last day to finish active sessions is this Wednesday, Nov 11. Here's what the export actually covers, where the async-agent gap is, and what to migrate to."
+cover: "./google-jules-shutdown-export-guide/cover.webp"
 tags: ["ai-coding-agents", "google-jules", "antigravity", "developer-tools", "migration", "ai-assisted-development", "terminal-ai"]
 ---
 

@@ -3,6 +3,7 @@ title: "VS Code 1.137 Turns Your Editor Into an OS for AI Agents (Agent Host + D
 date: "2026-11-11"
 modified: 2026-11-11
 excerpt: "Microsoft quietly turned VS Code into something closer to an operating system for AI agents. The Agent Host system lets multiple AI coding agents run as managed processes, each in its own isolated Dev Container. I dug into how it works, what it changes about your workflow, and where it still falls short."
+cover: "./vs-code-1-137-agent-host-ai-agents-dev-containers/cover.webp"
 tags: ["vs-code", "ai-agents", "dev-containers", "agent-host", "github-copilot", "tooling"]
 ---
 

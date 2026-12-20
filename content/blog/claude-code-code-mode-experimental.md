@@ -3,6 +3,7 @@ title: "Claude Code's Experimental Code Mode: JavaScript Tool Chaining, Benchmar
 date: "2026-12-02"
 modified: 2026-12-02
 excerpt: "Claude Code v2.1.323 adds an experimental Code Mode where Claude writes JavaScript to chain tool calls in one step. I dug into how it works, the real token savings, when it's faster, and the security gotchas."
+cover: "./claude-code-code-mode-experimental/cover.webp"
 tags: ["claude-code", "ai-coding-tools", "experimental", "terminal", "developer-tools", "benchmarks"]
 ---
 
