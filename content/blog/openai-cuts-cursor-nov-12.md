@@ -3,6 +3,7 @@ title: "OpenAI Cuts Cursor Off Nov. 12: What It Means for Your AI Coding Stack"
 date: 2026-11-02T09:00:00+08:00
 modified: 2026-11-02T09:00:00+08:00
 excerpt: "OpenAI is ending its model supply to Cursor on November 12 over SpaceX ownership. Here's what changes, what doesn't, and how to pick your next move."
+cover: "./openai-cuts-cursor-nov-12/cover.webp"
 tags:
   - cursor
   - openai

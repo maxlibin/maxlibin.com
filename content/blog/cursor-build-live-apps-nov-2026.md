@@ -3,6 +3,7 @@ title: "I Tried Cursor's New 'Build Live Apps' Feature — Here's What It Actual
 date: 2026-11-06T09:00:00+08:00
 modified: 2026-11-06T09:00:00+08:00
 excerpt: "Cursor shipped 'Live Apps' yesterday. You describe an app in natural language and it builds, databases, auths, and deploys it to a shareable URL. I tried it on a real internal tool and this is what actually happens under the hood."
+cover: "./cursor-build-live-apps-nov-2026/cover.webp"
 tags: ["cursor", "live-apps", "ai-coding", "deployment", "agentic-tools", "developer-tools", "vibe-coding"]
 ---
 

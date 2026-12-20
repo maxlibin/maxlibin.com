@@ -3,6 +3,7 @@ title: "External Sandboxes for Coding Agents: The Missing Safety Layer"
 date: "2026-11-18"
 modified: 2026-11-18
 excerpt: "Prime Radiant and Simon Willison just released three open-source sandbox implementations that let coding agents execute commands inside isolated Linux VMs — without Docker, without manual approval fatigue, and with credential injection baked in. Here's how they work and why they matter."
+cover: "./external-sandboxes-for-coding-agents/cover.webp"
 tags: ["coding-agents", "sandboxing", "security", "ai-agents", "claude-code", "codex", "pi", "webassembly", "devops"]
 ---
 

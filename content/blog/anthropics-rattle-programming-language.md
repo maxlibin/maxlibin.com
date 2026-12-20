@@ -4,6 +4,7 @@ date: 2026-12-19T19:00:00+08:00
 modified: 2026-12-19T19:00:00+08:00
 excerpt: "Anthropic quietly put a new programming language on GitHub this week. It’s called Rattle, it looks a lot like Rust, and every function can come with a proof that it does what it says, all the way down to the machine code. I spent a while reading through the repo, and I think the reason it exists matters more than the language itself."
 description: "Anthropic released Rattle, a Rust-like language that proves code correct down to the x86 bytes. What it is, how it works, and why it exists."
+cover: "./anthropics-rattle-programming-language/cover.webp"
 topics: ["ai-coding-agents"]
 ---
 

@@ -3,6 +3,7 @@ title: "Copilot Fusion: GitHub Stopped Letting You Pick a Model"
 date: "2026-11-04"
 modified: 2026-11-04
 excerpt: "GitHub Copilot Fusion is GA as of Universe 2026. Instead of picking a model, you pick an effort level and a router decides whether one model answers or three argue about it. Here's what actually happens under the hood, what it costs, and where it quietly bites you."
+cover: "./copilot-fusion-github-stopped-letting-you-pick-a-model/cover.webp"
 tags: ["github-copilot", "ai-coding", "copilot-fusion", "model-routing", "developer-tools", "llm", "ai-agents"]
 ---
 

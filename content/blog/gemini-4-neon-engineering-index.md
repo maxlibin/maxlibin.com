@@ -3,6 +3,7 @@ title: "Gemini 4 Neon: Hands-On with the New #1 on the Engineering Index"
 date: "2026-11-20"
 modified: 2026-11-20
 excerpt: "Google dropped Gemini 4 Neon yesterday. It's already #1 on the Models Engineering Index by a comfortable margin, costs $3/M input tokens, and comes with a 1M context window. I dug into the benchmarks, the pricing story, and what this actually means for developers building with AI today."
+cover: "./gemini-4-neon-engineering-index/cover.webp"
 tags: ["gemini", "ai-models", "coding-tools", "llm-benchmarks", "developer-tools", "google-deepmind"]
 ---
 

@@ -3,6 +3,7 @@ title: "Windsurf Is Now Devin Desktop: What the Rebrand Means for Developers"
 date: "2026-11-13"
 modified: 2026-11-13
 excerpt: "Windsurf was renamed Devin Desktop on June 2, 2026. The editor still works the same way, but the pricing, agent architecture, and product positioning all changed. Here's what actually matters if you're evaluating it today."
+cover: "./windsurf-is-now-devin-desktop/cover.webp"
 tags: ["devin-desktop", "windsurf", "cursor", "ai-editor", "ai-coding-tools", "devin", "agentic-ide"]
 ---
 
