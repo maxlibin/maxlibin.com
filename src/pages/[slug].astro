@@ -30,6 +30,9 @@ const ogImage = existsSync(`public/og/${post.id}.png`)
   ? `/og/${post.id}.png`
   : undefined
 const readNext = relatedPosts(post, allPosts)
+// Show an "Updated" date only when a post was changed more than a week after it went out.
+const showUpdated =
+  modified.getTime() - date.getTime() > 7 * 24 * 60 * 60 * 1000
 const postTopics = topicsForPost(post)
 ---
 
@@ -50,7 +53,21 @@ const postTopics = topicsForPost(post)
 >
   <div class="post">
     <div class="py-8">
-      <div class="text-[13px] text-faint mb-2">{formatDate(date, "long")}</div>
+      <div class="text-[13px] text-faint mb-2">
+        <a href="/" rel="author" class="hover:text-muted transition-colors">
+          Max Li
+        </a>
+        {" · "}
+        <time datetime={date.toISOString()}>{formatDate(date, "long")}</time>
+        {showUpdated && (
+          <>
+            {" · Updated "}
+            <time datetime={modified.toISOString()}>
+              {formatDate(modified, "long")}
+            </time>
+          </>
+        )}
+      </div>
       <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-fg leading-tight">
         {title}
       </h1>

@@ -137,3 +137,5 @@ I would not wait until I knew every agent framework before starting.
 What draws me to FDE work is how close it puts engineering to the consequences of what we build. You have to care whether the data is usable, whether the workflow makes sense, and whether someone can rely on the result.
 
 I still enjoy writing code, and I want AI to help me do it faster. I also want to spend more time understanding the people who will use it. The next time someone asks me to build an AI feature, “show me how you do this today” feels like a good place to start.
+
+If you're hiring for this kind of role, here's [how I work as a forward-deployed engineer](https://maxlibin.com/forward-deployed-engineer/).
