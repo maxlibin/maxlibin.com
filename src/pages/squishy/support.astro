@@ -1,0 +1,99 @@
+---
+import Base from "../../layouts/Base.astro"
+import DocSection from "../../components/DocSection.astro"
+
+const CONTACT_EMAIL = "me@maxlibin.com"
+
+const faqs = [
+  {
+    question: "How do I add or remove toys?",
+    answer:
+      "Tap More toys, then Add or Remove under any toy. You can also touch and hold a toy on your shelf to remove it. Removed toys are never lost: add them back any time.",
+  },
+  {
+    question: "I can't feel any vibration.",
+    answer:
+      "Check that Vibration is on in the app's settings. Then check that your iPhone allows vibration under Settings, Accessibility, Touch, Vibration.",
+  },
+  {
+    question: "There is no sound.",
+    answer:
+      "Check that Sound is on in the app's settings and turn up the volume with the buttons on the side of your iPhone.",
+  },
+  {
+    question: "How do I spin a toy?",
+    answer:
+      "Drag on the background next to the toy. Flick to keep it spinning. This works for squishies and wax toys.",
+  },
+  {
+    question: "Do I have to pay for more toys?",
+    answer:
+      "No. All the toys are included when you buy the app, and there is nothing to buy inside it.",
+  },
+  {
+    question: "How do I get a refund?",
+    answer:
+      "Apple handles purchases and refunds. You can ask for one at reportaproblem.apple.com.",
+  },
+]
+---
+
+<Base
+  title="Squishy — Support"
+  description="Get help with Squishy: toys, sound, vibration, refunds, and how to reach us."
+  pathname="/squishy/support/"
+  breadcrumbs={[
+    { name: "Home", item: "/" },
+    { name: "Squishy", item: "/squishy/" },
+    { name: "Support", item: "/squishy/support/" },
+  ]}
+  faqs={faqs}
+>
+  <article class="mt-8 mb-16 px-4 md:px-0 max-w-3xl">
+    <div class="mb-3 text-sm">
+      <a href="/squishy/" class="text-fg hover:underline">
+        {" "}
+        ← Squishy{" "}
+      </a>
+    </div>
+    <h1 class="text-4xl font-extrabold text-fg mb-2">Support</h1>
+    <p class="text-muted mb-10 max-w-2xl">
+      The fastest way to get help is to email us. We read every message.
+    </p>
+
+    <DocSection title="Contact">
+      <p>
+        Email{" "}
+        <a
+          href={`mailto:${CONTACT_EMAIL}?subject=Squishy%20support`}
+          class="text-fg hover:underline font-semibold"
+        >
+          {CONTACT_EMAIL}
+        </a>{" "}
+        and tell us what happened, which toy you were using, and your iPhone
+        model.
+      </p>
+    </DocSection>
+
+    <DocSection title="FAQ">
+      <div class="space-y-5">
+        {faqs.map((f) => (
+          <div class="border-b border-line pb-4">
+            <h3 class="font-semibold text-fg mb-1">{f.question}</h3>
+            <p class="text-muted">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </DocSection>
+
+    <DocSection title="Useful links">
+      <ul class="list-disc pl-6 space-y-1">
+        <li>
+          <a href="/squishy/privacy/" class="text-fg hover:underline">
+            Privacy Policy
+          </a>
+        </li>
+      </ul>
+    </DocSection>
+  </article>
+</Base>

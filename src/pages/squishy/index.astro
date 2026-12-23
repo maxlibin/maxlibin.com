@@ -1,0 +1,120 @@
+---
+import { Image } from "astro:assets"
+import Base from "../../layouts/Base.astro"
+import icon from "../../assets/squishy/icon.png"
+import squeeze from "../../assets/squishy/squeeze.png"
+import crack from "../../assets/squishy/crack.png"
+import slime from "../../assets/squishy/slime.png"
+import toys from "../../assets/squishy/toys.png"
+
+const CONTACT_EMAIL = "me@maxlibin.com"
+
+const pages = [
+  {
+    href: "/squishy/privacy/",
+    title: "Privacy Policy",
+    blurb: "Nothing is collected. Everything stays on your iPhone.",
+  },
+  {
+    href: "/squishy/support/",
+    title: "Support",
+    blurb: "Get help, ask a question, report a bug.",
+  },
+]
+
+const screens = [
+  { src: squeeze, alt: "A soft dumpling toy being squeezed" },
+  { src: crack, alt: "A wax toy cracked open to show the soft toy inside" },
+  { src: slime, alt: "Galaxy slime being stretched in its tray" },
+  { src: toys, alt: "The list of toys, with buttons to add or remove them" },
+]
+---
+
+<Base
+  wide
+  title="Squishy — ASMR toy box for iPhone"
+  description="100 soft, clicky, crackly and gooey toys for iPhone that feel like the real thing. No ads, no in-app purchases, nothing collected."
+  pathname="/squishy/"
+  breadcrumbs={[
+    { name: "Home", item: "/" },
+    { name: "Squishy", item: "/squishy/" },
+  ]}
+>
+  <div class="mt-8 mb-16 px-4 md:px-0">
+    <div class="py-10 border-b border-line mb-10">
+      <div class="flex flex-col md:flex-row md:items-center gap-8">
+        <div class="flex-1">
+          <div class="mb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-fg">
+              iOS app
+            </span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-fg mb-4">
+            Squishy
+          </h1>
+          <p class="text-xl text-muted max-w-2xl">
+            A pocket full of toys that behave like real ones. Squeeze them,
+            click them, crack them and stretch them.
+          </p>
+        </div>
+        <div class="flex-shrink-0 flex justify-center md:justify-end">
+          <Image
+            src={icon}
+            alt="Squishy app icon: a smiling dumpling"
+            width={384}
+            class="w-40 h-40 md:w-48 md:h-48 object-contain rounded-[22%] drop-shadow-xl"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </div>
+
+    <section class="mb-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+      {screens.map(({ src, alt }) => (
+        <Image src={src} alt={alt} width={603} class="w-full rounded-2xl" />
+      ))}
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold text-fg mb-4">What's inside</h2>
+      <ul class="space-y-3 text-muted max-w-2xl">
+        <li>🧸 100 toys: squishies, clickers, crackable wax and slime.</li>
+        <li>
+          👆 Every squish is worked out live from your touch, so no two are the
+          same.
+        </li>
+        <li>🎨 12 backgrounds, or one of your own photos.</li>
+        <li>🔒 No ads, no in-app purchases, no account, nothing collected.</li>
+        <li>✈️ Works without the internet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-bold text-fg mb-6">Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
+        {pages.map(({ href, title, blurb }) => (
+          <a
+            href={href}
+            class="block p-5 rounded-xl border border-line bg-surface hover:shadow-lg hover:-translate-y-0.5 transition-all"
+          >
+            <h3 class="font-bold text-fg mb-1">{title}</h3>
+            <p class="text-sm text-muted">{blurb}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-12 p-6 bg-surface rounded-2xl border border-line">
+      <p class="text-muted">
+        Questions, feedback, or bug reports? Email{" "}
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          class="text-fg hover:underline font-semibold"
+        >
+          {CONTACT_EMAIL}
+        </a>
+        .
+      </p>
+    </section>
+  </div>
+</Base>

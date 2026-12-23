@@ -1,0 +1,99 @@
+---
+import Base from "../../layouts/Base.astro"
+import DocSection from "../../components/DocSection.astro"
+
+const CONTACT_EMAIL = "me@maxlibin.com"
+const EFFECTIVE_DATE = "23 December 2026"
+---
+
+<Base
+  title="Squishy — Privacy Policy"
+  description="Squishy collects nothing about you. Your toys, settings and background photo stay on your iPhone."
+  pathname="/squishy/privacy/"
+  breadcrumbs={[
+    { name: "Home", item: "/" },
+    { name: "Squishy", item: "/squishy/" },
+    { name: "Privacy Policy", item: "/squishy/privacy/" },
+  ]}
+>
+  <article class="mt-8 mb-16 px-4 md:px-0 max-w-3xl">
+    <div class="mb-3 text-sm">
+      <a href="/squishy/" class="text-fg hover:underline">
+        {" "}
+        ← Squishy{" "}
+      </a>
+    </div>
+    <h1 class="text-4xl font-extrabold text-fg mb-2">Privacy Policy</h1>
+    <p class="text-sm text-faint mb-10">Effective {EFFECTIVE_DATE}</p>
+
+    <DocSection title="The short version">
+      <p>The Squishy app does not collect anything about you.</p>
+      <ul class="list-disc pl-6 space-y-1">
+        <li>No account and no sign-up.</li>
+        <li>No ads, no analytics and no trackers in the app.</li>
+        <li>The app has no server and works without the internet.</li>
+      </ul>
+    </DocSection>
+
+    <DocSection title="Who runs the app">
+      <p>
+        Squishy is an independent product built and operated by Max Li Bin
+        (Singapore). Contact:{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} class="text-fg hover:underline">
+          {CONTACT_EMAIL}
+        </a>
+        .
+      </p>
+    </DocSection>
+
+    <DocSection title="What stays on your iPhone">
+      <ul class="list-disc pl-6 space-y-1">
+        <li>The toys on your shelf and your settings.</li>
+        <li>
+          Touch and movement, which move the toys as you play. They are never
+          stored.
+        </li>
+        <li>
+          Your background photo, if you choose one. You pick it with Apple's
+          photo picker, so the app only sees that one picture. It keeps a copy
+          until you pick another photo or delete the app.
+        </li>
+      </ul>
+      <p>
+        None of this is sent to us or to anyone else. It is included in your
+        iCloud device backup only if you have iCloud backup turned on in iOS.
+        Deleting the app removes it from your iPhone.
+      </p>
+    </DocSection>
+
+    <DocSection title="Buying the app">
+      <p>
+        Apple handles the purchase. We never see your name or payment details.
+        Apple may give us totals, such as how many copies were sold in each
+        country, and crash reports from people who chose to share them with
+        developers in iOS settings.
+      </p>
+    </DocSection>
+
+    <DocSection title="Children">
+      <p>
+        The app collects no personal data from anyone, whatever their age. It
+        has no chat, no sharing, no links to other sites and nothing to buy
+        inside.
+      </p>
+    </DocSection>
+
+    <DocSection title="If you email us">
+      <p>
+        We use your email address and message only to reply. Ask us and we will
+        delete them.
+      </p>
+    </DocSection>
+
+    <DocSection title="Changes to this policy">
+      <p>
+        If this policy changes, we will update this page and the date above.
+      </p>
+    </DocSection>
+  </article>
+</Base>
