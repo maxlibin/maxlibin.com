@@ -1,6 +1,8 @@
 ---
 title: "Code Review in the Age of AI-Generated PRs — What Changes, What Doesn't"
 date: "2026-12-09"
+modified: 2026-12-09
+excerpt: "Most of what we used to call code review is being automated out of existence, and the part that remains is more important than ever. What changes with AI-generated PRs, what doesn't, and how my review workflow changed."
 tags: ["code-review", "ai-coding", "developer-craft", "pull-requests", "engineering-practices", "team-workflow"]
 ---
 
