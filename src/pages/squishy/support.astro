@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro"
 import DocSection from "../../components/DocSection.astro"
 
 const CONTACT_EMAIL = "me@maxlibin.com"
+const APP_STORE_URL = "https://apps.apple.com/app/id6851184969"
 
 const faqs = [
   {
@@ -88,6 +89,16 @@ const faqs = [
 
     <DocSection title="Useful links">
       <ul class="list-disc pl-6 space-y-1">
+        <li>
+          <a
+            href={APP_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-fg hover:underline"
+          >
+            Squishy on the App Store
+          </a>
+        </li>
         <li>
           <a href="/squishy/privacy/" class="text-fg hover:underline">
             Privacy Policy

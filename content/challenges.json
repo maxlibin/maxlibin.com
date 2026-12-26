@@ -323,5 +323,24 @@
       "Claude Code",
       "macOS Quick Look"
     ]
+  },
+  {
+    "id": "19",
+    "number": 19,
+    "title": "Squishy: ASMR Toy Box",
+    "platform": "iOS",
+    "description": "100 virtual ASMR toys for iPhone. Squeeze squishies, press clickers, crack wax and stir slime, with sound and vibration that follow your fingers.",
+    "status": "Shipped",
+    "url": "https://apps.apple.com/sg/app/squishy-asmr-toy-box/id6851184969",
+    "cover": "./challenges/squishy.jpg",
+    "revenue": "Pre-Revenue",
+    "excerpt": "Every squish is worked out live from your touch, and tilting or shaking the phone moves the toys. Pay once and all 100 toys are included: no ads, no in-app purchases, no account and nothing collected.",
+    "technologies": [
+      "Swift",
+      "RealityKit",
+      "Core Haptics",
+      "Blender",
+      "Claude Code"
+    ]
   }
 ]

@@ -58,5 +58,15 @@
     "category": "Reference",
     "url": "https://apps.apple.com/sg/app/zhouyi-master-ai/id6815581151",
     "cover": "./projects/zhouyi-master-ai.jpg"
+  },
+  {
+    "id": "squishy",
+    "order": 7,
+    "title": "Squishy: ASMR Toy Box",
+    "platform": "iOS",
+    "description": "iOS App with 100 squishy, clicky, crackly and gooey ASMR toys.",
+    "category": "Entertainment",
+    "url": "https://apps.apple.com/sg/app/squishy-asmr-toy-box/id6851184969",
+    "cover": "./projects/squishy.jpg"
   }
 ]

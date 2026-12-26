@@ -69,6 +69,7 @@ Engineer and builder with 16+ years shipping web products end to end. Spent 12 y
 - [HomeworkAI: PSLE Tutor](https://apps.apple.com/sg/app/homeworkai-psle-tutor/id6770512063) — AI homework tutor for PSLE students (iOS)
 - [Interior AI: Room Designer](https://apps.apple.com/sg/app/interior-ai-room-designer/id6751051147) — AI interior design (iOS)
 - [Zhouyi Master AI](https://apps.apple.com/sg/app/zhouyi-master-ai/id6815581151) — I Ching reflection with an AI guide (iOS)
+- [Squishy: ASMR Toy Box](https://apps.apple.com/sg/app/squishy-asmr-toy-box/id6851184969) — 100 virtual ASMR toys to squeeze, click, crack and stretch (iOS)
 
 ## Writing
 ${postListMarkdown(posts)}
