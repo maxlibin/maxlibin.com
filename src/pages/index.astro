@@ -54,7 +54,7 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 
 <Base description={description} keywords={keywords} pathname="/">
   <div class="mt-4">
-    <Avatar size={72} />
+    <Avatar latestPost={posts[0]} projects={projects} />
     <h1 class="mt-5 text-lg font-medium text-fg">Max Li</h1>
     <p class="text-[15px] text-faint">AI Engineer &amp; Founder · Singapore</p>
     <p class="mt-5 text-[15px] leading-relaxed text-muted">

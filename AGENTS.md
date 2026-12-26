@@ -12,6 +12,7 @@ This repository is an Astro-based personal site. Content is file-based; there is
 - `src/components/`: `.astro` UI components; client behaviour is plain `<script>` blocks. The one exception is the command menu (`CommandMenu.tsx`), which uses React and [cmdk](https://github.com/dip/cmdk), loaded only when it opens (⌘K, `/` or the header button). Add commands in `src/lib/commands.ts`.
 - `src/lib/`: site metadata, SEO helpers, collection queries, Markdown-for-Agents text.
 - `src/styles/global.css`: Tailwind v4 entry, design tokens, `.post` prose styles.
+- `src/components/Avatar.astro` + `src/lib/avatar3d.ts`: the homepage avatar, a 3D cartoon Max (three.js) with a speech bubble. Its model, `public/avatar.glb`, is built by `scripts/avatar.py`: edit that script and run `yarn avatar` (needs Blender), never the `.glb`. `public/avatar-3d.webp` is a still of it, shown until it loads and for reduced motion; retake it when the look changes. `avatar.jpg` is the real photo, used for structured data and share images.
 - `public/`: static files copied as-is (icons, `avatar.jpg`, `robots.txt`, `llms.txt`, `files/` attachments).
 - `netlify/edge-functions/markdown.ts`, `netlify.toml`: serves `index.md` on `Accept: text/markdown`, redirects, headers.
 - `src/pages/rss.xml.ts`: RSS feed of all posts, linked from the `<head>`.

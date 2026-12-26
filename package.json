@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "format": "prettier --write \"src/**/*.{astro,ts,tsx,css}\"",
-    "import:wordpress": "node scripts/import-wordpress.mjs"
+    "import:wordpress": "node scripts/import-wordpress.mjs",
+    "avatar": "/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 --python scripts/avatar.py -- public/avatar.glb && yarn dlx -q @gltf-transform/cli optimize public/avatar.glb public/avatar.glb --compress meshopt --join false --flatten false --simplify false --instance false --palette false"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -19,13 +20,15 @@
     "cmdk": "^1.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@emnapi/runtime": "^1.11.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "prettier": "^3.9.8",
     "prettier-plugin-astro": "^1.0.1",
     "turndown": "^7.2.4",
