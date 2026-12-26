@@ -221,8 +221,14 @@ export default async (
   if (!(await countQuestion(context.ip, apiKey))) {
     return json({ error: "Daily question limit reached" }, 429)
   }
-  const knowledge = await loadKnowledge(origin)
-  return json(await askDeepSeek(question, knowledge, apiKey), 200)
+  try {
+    const knowledge = await loadKnowledge(origin)
+    return json(await askDeepSeek(question, knowledge, apiKey), 200)
+  } catch (error) {
+    // Netlify would show an uncaught error, stack trace included, to the visitor.
+    console.error("Could not answer a question", error)
+    return json({ error: "The AI could not answer; see the function log" }, 502)
+  }
 }
 
 export const config: Config = {
