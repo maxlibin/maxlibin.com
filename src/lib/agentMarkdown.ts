@@ -4,6 +4,7 @@
 import { getImage } from "astro:assets"
 import type { CollectionEntry } from "astro:content"
 import type { ImageMetadata } from "astro"
+import { toMetaDescription } from "./seo"
 import { formatDate, site } from "./site"
 
 // Images are co-located with posts under content/blog/<slug>/ and referenced
@@ -84,6 +85,19 @@ ${postListMarkdown(posts)}
 - GitHub: https://github.com/maxlibin
 - LinkedIn: https://linkedin.com/in/maxlibin
 - Email: me@maxlibin.com`
+
+// What the homepage avatar knows (netlify/functions/ask.mts): the homepage plus
+// what each post is about.
+export const miniMaxMarkdown = (posts: Post[]): string =>
+  `${homeMarkdown(posts)}
+
+## What each post is about
+${posts
+  .map(
+    (p) =>
+      `- [${p.data.title}](${postUrl(p)}): ${p.data.description ?? toMetaDescription(p.data.excerpt)}`
+  )
+  .join("\n")}`
 
 export const blogIndexMarkdown = (posts: Post[]): string =>
   `# Writing — Max Li\n\n${postListMarkdown(posts)}`

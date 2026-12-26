@@ -1,7 +1,8 @@
 ---
 // Max's avatar with a speech bubble. It starts as /avatar-3d.webp, a still of the 3D
 // cartoon Max; once the page has loaded, the live 3D version replaces it, reacts to the
-// visitor and "says" the answers to a few fixed questions. The small badge shows the
+// visitor and "says" the answers. Three questions have fixed answers;
+// typed ones go to netlify/functions/ask.mts, where an AI answers them. The small badge shows the
 // live Singapore time-of-day emoji (mirrors the dynamic favicon).
 import type { CollectionEntry } from "astro:content"
 
@@ -62,11 +63,11 @@ const questions = [
   </div>
 
   <div class="flex-1 min-w-0">
-    <div class="relative flex items-center h-34 sm:h-26 px-4 bg-surface border border-line rounded-2xl text-sm sm:text-[15px] leading-relaxed text-fg">
+    <div class="relative flex items-center min-h-40 sm:min-h-28 px-4 py-3 bg-surface border border-line rounded-2xl text-sm sm:text-[15px] leading-relaxed text-fg">
       <span class="absolute top-9 sm:top-11 -left-[7px] w-3 h-3 bg-surface border-l border-b border-line rotate-45"></span>
       <p>
         <span id="avatar-speech" aria-hidden="true">
-          Hi, I'm mini Max! Pick a question, or come closer for a wave.
+          Hi, I'm mini Max! Ask me something, or come closer for a wave.
         </span>{" "}
         <a
           id="avatar-link"
@@ -74,7 +75,7 @@ const questions = [
           hidden
           class="underline decoration-line underline-offset-2 hover:decoration-fg"
         >
-          Read it
+          Take a look
         </a>
       </p>
       <p id="avatar-announcement" class="sr-only" aria-live="polite"></p>
@@ -91,6 +92,29 @@ const questions = [
         </button>
       ))}
     </div>
+    <form id="avatar-form" class="flex gap-1.5 mt-1.5">
+      <input
+        id="avatar-question"
+        type="text"
+        required
+        maxlength="200"
+        autocomplete="off"
+        placeholder="Ask about Max…"
+        aria-label="Ask mini Max a question"
+        class="flex-1 min-w-0 px-3 py-1.5 text-base sm:text-[13px] text-fg placeholder:text-faint bg-transparent border border-line rounded-full outline-none focus:border-faint"
+      />
+      <button
+        id="avatar-ask"
+        type="submit"
+        class="px-3 py-1.5 text-[13px] text-muted border border-line rounded-full hover:text-fg hover:border-faint disabled:opacity-50 transition-colors"
+      >
+        Ask
+      </button>
+    </form>
+    <p class="mt-2 text-xs text-faint">
+      Typed questions are answered by AI (DeepSeek) and can be wrong. Please
+      don't share private details.
+    </p>
   </div>
 </div>
 
@@ -109,6 +133,9 @@ const questions = [
   const link = find("avatar-link", HTMLAnchorElement)
   const announcement = find("avatar-announcement", HTMLParagraphElement)
   const canvas = find("avatar-canvas", HTMLCanvasElement)
+  const form = find("avatar-form", HTMLFormElement)
+  const questionInput = find("avatar-question", HTMLInputElement)
+  const askButton = find("avatar-ask", HTMLButtonElement)
 
   // navigator.connection is Chromium only and missing from TypeScript's DOM types.
   const { connection } = navigator as Navigator & {
@@ -159,6 +186,59 @@ const questions = [
     if (!avatarAnswer) throw new Error("Avatar: a question has no answer")
     button.addEventListener("click", () => say(avatarAnswer, avatarHref))
   }
+
+  type Reply = { answer: string; link: string | null }
+
+  const isReply = (value: unknown): value is Reply =>
+    typeof value === "object" &&
+    value !== null &&
+    "answer" in value &&
+    typeof value.answer === "string" &&
+    "link" in value &&
+    (value.link === null || typeof value.link === "string")
+
+  const ask = async (question: string): Promise<Reply> => {
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question }),
+    })
+    if (response.status === 429) {
+      return {
+        answer:
+          "That's all my answers for today! The questions below still work.",
+        link: null,
+      }
+    }
+    if (!response.ok) {
+      throw new Error(
+        `/api/ask answered ${response.status}: ${await response.text()}`
+      )
+    }
+    const body: unknown = await response.json()
+    if (!isReply(body)) {
+      throw new Error(`/api/ask sent no answer: ${JSON.stringify(body)}`)
+    }
+    return body
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault()
+    const question = questionInput.value.trim()
+    if (!question || askButton.disabled) return
+    askButton.disabled = true
+    questionInput.value = ""
+    say("Hmm, let me think…", undefined)
+    try {
+      const { answer, link } = await ask(question)
+      say(answer, link ?? undefined)
+    } catch (error) {
+      say("Sorry, I can't answer right now. Try a question below.", undefined)
+      throw error
+    } finally {
+      askButton.disabled = false
+    }
+  })
 
   const show3dAvatar = async (): Promise<void> => {
     const { createAvatar } = await import("../lib/avatar3d")

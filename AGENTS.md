@@ -13,6 +13,7 @@ This repository is an Astro-based personal site. Content is file-based; there is
 - `src/lib/`: site metadata, SEO helpers, collection queries, Markdown-for-Agents text.
 - `src/styles/global.css`: Tailwind v4 entry, design tokens, `.post` prose styles.
 - `src/components/Avatar.astro` + `src/lib/avatar3d.ts`: the homepage avatar, a 3D cartoon Max (three.js) with a speech bubble. Its model, `public/avatar.glb`, is built by `scripts/avatar.py`: edit that script and run `yarn avatar` (needs Blender), never the `.glb`. `public/avatar-3d.webp` is a still of it, shown until it loads and for reduced motion; retake it when the look changes. `avatar.jpg` is the real photo, used for structured data and share images.
+- `netlify/functions/ask.mts`: `POST /api/ask`, the AI answers for questions typed to the avatar (DeepSeek, daily limits kept in Netlify Blobs). It needs `DEEPSEEK_API_KEY` in Netlify and in a local `.env`. Its knowledge is `src/pages/mini-max.md.ts` plus `public/llms.txt`. To try it locally: `yarn build && yarn dlx -p netlify-cli netlify dev --offline --dir dist --no-open`.
 - `public/`: static files copied as-is (icons, `avatar.jpg`, `robots.txt`, `llms.txt`, `files/` attachments).
 - `netlify/edge-functions/markdown.ts`, `netlify.toml`: serves `index.md` on `Accept: text/markdown`, redirects, headers.
 - `src/pages/rss.xml.ts`: RSS feed of all posts, linked from the `<head>`.
