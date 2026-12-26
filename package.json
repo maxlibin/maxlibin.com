@@ -9,18 +9,23 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "format": "prettier --write \"src/**/*.{astro,ts,css}\"",
+    "format": "prettier --write \"src/**/*.{astro,ts,tsx,css}\"",
     "import:wordpress": "node scripts/import-wordpress.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.7",
+    "cmdk": "^1.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@emnapi/runtime": "^1.11.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "prettier": "^3.9.8",
     "prettier-plugin-astro": "^1.0.1",
     "turndown": "^7.2.4",

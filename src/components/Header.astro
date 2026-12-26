@@ -1,4 +1,5 @@
 ---
+import CommandMenuButton from "./CommandMenuButton.astro"
 import Social from "./Social.astro"
 import ThemeToggle from "./ThemeToggle.astro"
 
@@ -33,6 +34,7 @@ const current = Astro.url.pathname
   </nav>
   <div class="ml-auto flex items-center gap-4">
     <Social />
+    <CommandMenuButton />
     <ThemeToggle />
   </div>
 </header>

@@ -1,0 +1,71 @@
+---
+// Opens the command menu on click, ⌘K / Ctrl+K or "/". React and cmdk are only
+// downloaded the first time the menu opens. The button is hidden on phones, where
+// the header has no room for it.
+---
+
+<button
+  type="button"
+  id="command-menu-button"
+  aria-label="Command menu"
+  title="Command menu (⌘K or /)"
+  class="hidden sm:flex justify-center p-2 text-faint hover:text-fg transition-colors rounded-md"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="w-5 h-5"
+    aria-hidden="true"
+  >
+    <path d="M5 7l5 5-5 5M13 17h6"></path>
+  </svg>
+</button>
+
+<script>
+  // What has been typed while the menu is downloading; null when it isn't.
+  let typedWhileLoading: string | null = null
+
+  const openMenu = async (search: string): Promise<void> => {
+    const isBlocked = document.querySelector("[cmdk-dialog], dialog[open]")
+    if (isBlocked || typedWhileLoading !== null) return
+    typedWhileLoading = search
+    try {
+      const { openCommandMenu } = await import("./CommandMenu")
+      openCommandMenu(typedWhileLoading)
+    } finally {
+      typedWhileLoading = null
+    }
+  }
+
+  const isTextField = (target: EventTarget | null): boolean =>
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches("input, textarea, select"))
+
+  const button = document.getElementById("command-menu-button")
+  if (!button) {
+    throw new Error("CommandMenuButton: #command-menu-button not found")
+  }
+  button.addEventListener("click", () => openMenu(""))
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault()
+      openMenu("")
+      return
+    }
+    if (event.metaKey || event.ctrlKey || event.altKey) return
+    if (isTextField(event.target)) return
+    if (typedWhileLoading !== null && event.key.length === 1) {
+      event.preventDefault()
+      typedWhileLoading += event.key
+    } else if (event.key === "/") {
+      event.preventDefault()
+      openMenu("/")
+    }
+  })
+</script>

@@ -9,7 +9,7 @@ This repository is an Astro-based personal site. Content is file-based; there is
 - `src/content.config.ts`: collection schemas (zod) for the three collections above.
 - `src/pages/`: routes (`index.astro`, `blog.astro`, `[slug].astro` for posts at the site root, `vibe-code-to-glory.astro`, `forward-deployed-engineer.astro`, `homeworkai/*`). `*.md.ts` endpoints emit the Markdown-for-Agents variants.
 - `src/layouts/Base.astro`: `<head>` (SEO meta + JSON-LD, theme/favicon bootstrap scripts, GA), header and main column.
-- `src/components/`: `.astro` UI components; client behaviour is plain `<script>` blocks, no UI framework.
+- `src/components/`: `.astro` UI components; client behaviour is plain `<script>` blocks. The one exception is the command menu (`CommandMenu.tsx`), which uses React and [cmdk](https://github.com/dip/cmdk), loaded only when it opens (⌘K, `/` or the header button). Add commands in `src/lib/commands.ts`.
 - `src/lib/`: site metadata, SEO helpers, collection queries, Markdown-for-Agents text.
 - `src/styles/global.css`: Tailwind v4 entry, design tokens, `.post` prose styles.
 - `public/`: static files copied as-is (icons, `avatar.jpg`, `robots.txt`, `llms.txt`, `files/` attachments).
@@ -29,7 +29,7 @@ Use Yarn (the repo declares `yarn@4.12.0`). Node 22+ is required.
 - `yarn build`: create a production build in `dist/`.
 - `yarn preview`: serve the production build locally.
 - `yarn astro check`: type-check `.astro` and `.ts` files.
-- `yarn format`: format `src/**/*.{astro,ts,css}` with Prettier.
+- `yarn format`: format `src/**/*.{astro,ts,tsx,css}` with Prettier.
 
 ## Coding Style & Naming Conventions
 - Formatting is controlled by `.prettierrc`: 2-space tabs, no semicolons, double quotes, trailing commas (`es5`), LF line endings.
