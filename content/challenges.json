@@ -342,5 +342,19 @@
       "Blender",
       "Claude Code"
     ]
+  },
+  {
+    "id": "20",
+    "number": 20,
+    "title": "herdr-teammates",
+    "platform": "herdr plugin",
+    "description": "Run Claude Code agent teams in herdr with the lead on the left and a named pane for each teammate on the right. No tmux required.",
+    "status": "Shipped",
+    "url": "https://github.com/maxlibin/herdr-teammates",
+    "cover": "./challenges/herdr-teammates.png",
+    "revenue": "Free",
+    "blogUrl": "https://maxlibin.com/how-i-use-claude-code-agent-teams/",
+    "excerpt": "I built this to follow my Claude Code teammates while working on Tulsk. One shortcut opens the lead in the current project. As the lead assigns work, teammates appear in their own panes. Failed sessions stay open so I can see what went wrong.",
+    "technologies": ["Python", "herdr", "Claude Code"]
   }
 ]
