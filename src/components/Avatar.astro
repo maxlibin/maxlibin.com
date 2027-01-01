@@ -1,38 +1,77 @@
 ---
 // Max's avatar with a speech bubble. It starts as /avatar-3d.webp, a still of the 3D
 // cartoon Max; once the page has loaded, the live 3D version replaces it, reacts to the
-// visitor and "says" the answers. Three questions have fixed answers;
+// visitor and opens with a thought from /api/hello. Three questions have fixed answers;
 // typed ones go to netlify/functions/ask.mts, where an AI answers them. The small badge shows the
-// live Singapore time-of-day emoji (mirrors the dynamic favicon).
+// live 3D reaction, then the topic and Singapore time of day when idle.
 import type { CollectionEntry } from "astro:content"
 
 type Props = {
+  post?: CollectionEntry<"blog">
   latestPost: CollectionEntry<"blog">
   projects: CollectionEntry<"projects">[]
 }
-const { latestPost, projects } = Astro.props
+const { latestPost, projects, post } = Astro.props
 
 const appNames = projects.slice(0, 3).map(({ data }) => data.title)
+const stories = [
+  {
+    answer: `Curious what Max has been writing about? His latest post is “${latestPost.data.title}”.`,
+    link: `/${latestPost.id}/`,
+    emoji: "📝",
+  },
+  {
+    answer:
+      "Max set himself a challenge: ship 24 apps in 12 months. Want to see how far he got?",
+    link: "/vibe-code-to-glory/",
+    emoji: "🚀",
+  },
+  {
+    answer:
+      "What if you could build an image generator by connecting blocks? That's the idea behind Max's AI Banana Flow.",
+    link: "https://www.aibananaflow.com/",
+    emoji: "🎨",
+  },
+  {
+    answer:
+      "One of Max's projects has its own cloud computer. You can even give it tasks from your phone.",
+    link: "https://tulsk.io",
+    emoji: "🤖",
+  },
+]
 const questions = [
   {
     question: "What has Max built?",
+    emoji: "🛠️",
     answer: `There are ${projects.length} apps on this page so far, including ${appNames[0]}, ${appNames[1]} and ${appNames[2]}.`,
   },
   {
-    question: "What's new?",
-    answer: `The latest post is “${latestPost.data.title}”.`,
-    href: `/${latestPost.id}/`,
+    question: post ? "What's this about?" : "What's new?",
+    emoji: "📰",
+    answer: post
+      ? (post.data.description ?? post.data.excerpt)
+      : `The latest post is “${latestPost.data.title}”.`,
+    href: post ? undefined : `/${latestPost.id}/`,
   },
   {
     question: "Who is Max?",
+    emoji: "👋",
     answer:
       "An AI engineer and founder in Singapore. 12 years on the Ahrefs frontend, now building AI products solo.",
   },
 ]
 ---
 
-<div class="flex items-start gap-5 sm:gap-6">
-  <div class="group relative shrink-0 w-21 h-21 sm:w-30 sm:h-30">
+<div
+  id="avatar-home"
+  data-post={post?.id}
+  data-docked={post ? "" : undefined}
+  class="flex items-start gap-5 sm:gap-6"
+>
+  <div
+    id="avatar-face"
+    class="group relative shrink-0 w-21 h-21 sm:w-30 sm:h-30"
+  >
     <img
       src="/avatar-3d.webp"
       alt="Cartoon 3D Max Li"
@@ -52,22 +91,37 @@ const questions = [
     >
       <span
         id="avatar-status"
-        role="img"
-        aria-label="current status"
+        aria-hidden="true"
         class="-rotate-12"
         style="font-size: 16px; line-height: 1"
       >
         🟢
       </span>
     </div>
+    <button
+      type="button"
+      id="avatar-toggle"
+      popovertarget="avatar-panel"
+      aria-label="Chat with Mini Max"
+      class="absolute inset-0 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4"
+    ></button>
   </div>
 
-  <div class="flex-1 min-w-0">
-    <div class="relative flex items-center min-h-40 sm:min-h-20 px-4 py-3 bg-surface border border-line rounded-2xl text-sm sm:text-[15px] leading-relaxed text-fg">
-      <span class="absolute top-9 sm:top-11 -left-[7px] w-3 h-3 bg-surface border-l border-b border-line rotate-45"></span>
-      <p>
+  <div
+    id="avatar-panel"
+    popover={post ? "auto" : undefined}
+    class="flex-1 min-w-0"
+  >
+    <div class="relative flex items-center h-20 max-h-[80px] px-4 py-3 bg-surface border border-line rounded-2xl text-sm sm:text-[15px] leading-relaxed text-fg">
+      <span class="avatar-tail absolute top-9 sm:top-11 -left-[7px] w-3 h-3 bg-surface border-l border-b border-line rotate-45"></span>
+      <p
+        id="avatar-scroll"
+        class="w-full min-w-0 max-h-full overflow-y-auto wrap-anywhere"
+      >
         <span id="avatar-speech" aria-hidden="true">
-          Hi, I'm mini Max! Ask me something, or come closer for a wave.
+          {post
+            ? "Hi, I'm Mini Max! Ask me about this article."
+            : "Hi, I'm Mini Max! Ask me something, or come closer for a wave."}
         </span>{" "}
         <a
           id="avatar-link"
@@ -81,10 +135,19 @@ const questions = [
       <p id="avatar-announcement" class="sr-only" aria-live="polite"></p>
     </div>
     <div class="flex flex-wrap gap-1.5 mt-2.5">
-      {questions.map(({ question, answer, href }) => (
+      <button
+        type="button"
+        id="avatar-thought"
+        data-stories={JSON.stringify(stories)}
+        class="px-3 py-1.5 text-[13px] text-muted border border-line rounded-full hover:text-fg hover:border-faint transition-colors"
+      >
+        Surprise me
+      </button>
+      {questions.map(({ question, answer, href, emoji }) => (
         <button
           type="button"
           data-avatar-answer={answer}
+          data-avatar-emoji={emoji}
           data-avatar-href={href}
           class="px-3 py-1.5 text-[13px] text-muted border border-line rounded-full hover:text-fg hover:border-faint transition-colors"
         >
@@ -99,7 +162,7 @@ const questions = [
         required
         maxlength="200"
         autocomplete="off"
-        placeholder="Ask about Max…"
+        placeholder={post ? "Ask about this article…" : "Ask about Max…"}
         aria-label="Ask mini Max a question"
         class="flex-1 min-w-0 px-3 py-1.5 text-base sm:text-[13px] text-fg placeholder:text-faint bg-transparent border border-line rounded-full outline-none focus:border-faint"
       />
@@ -114,8 +177,65 @@ const questions = [
   </div>
 </div>
 
+<style>
+  #avatar-scroll {
+    --thumb: color-mix(in srgb, var(--fg) 30%, transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+  #avatar-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+  #avatar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #avatar-scroll::-webkit-scrollbar-thumb {
+    background: var(--thumb);
+    border: 0;
+    border-radius: 999px;
+  }
+  #avatar-home {
+    --dock-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    --dock-right: calc(1.25rem + env(safe-area-inset-right));
+  }
+  #avatar-home:not([data-docked]) #avatar-toggle,
+  #avatar-panel[popover] .avatar-tail {
+    display: none;
+  }
+  #avatar-home[data-docked] #avatar-face {
+    position: fixed;
+    z-index: 30;
+    bottom: var(--dock-bottom);
+    right: var(--dock-right);
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  }
+  #avatar-home[data-docked] #avatar-face > div {
+    scale: 0.8;
+  }
+  #avatar-panel[popover] {
+    position: fixed;
+    inset: auto var(--dock-right) calc(var(--dock-bottom) + 4.5rem) auto;
+    margin: 0;
+    padding: 0.875rem;
+    width: min(24rem, calc(100vw - var(--dock-right) - 1rem));
+    max-height: calc(100dvh - var(--dock-bottom) - 5.5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 14%);
+  }
+</style>
+
 <script>
-  import type { Avatar } from "../lib/avatar3d"
+  import type { Avatar, Reaction } from "../lib/avatar3d"
   import { getSgtEmoji, getSgtHour } from "../lib/timeEmoji"
 
   const find = <T extends HTMLElement>(id: string, type: new () => T): T => {
@@ -124,7 +244,32 @@ const questions = [
     return element
   }
 
+  const home = find("avatar-home", HTMLDivElement)
+  const panel = find("avatar-panel", HTMLDivElement)
+  const post = home.dataset.post
+  if (!post && typeof panel.showPopover === "function") {
+    // Reuse the live canvas and form. Reserve their inline space so switching
+    // to the floating layout doesn't move the article list under the reader.
+    const updateDock = () => {
+      const rect = home.getBoundingClientRect()
+      const dock = rect.bottom <= 0
+      if (dock === home.hasAttribute("data-docked")) return
+      if (dock) {
+        home.style.height = `${rect.height}px`
+        panel.popover = "auto"
+      } else {
+        panel.removeAttribute("popover")
+        home.style.removeProperty("height")
+      }
+      home.toggleAttribute("data-docked", dock)
+    }
+    window.addEventListener("scroll", updateDock, { passive: true })
+    window.addEventListener("resize", updateDock)
+    updateDock()
+  }
+
   const status = find("avatar-status", HTMLSpanElement)
+  const scroll = find("avatar-scroll", HTMLParagraphElement)
   const speech = find("avatar-speech", HTMLSpanElement)
   const link = find("avatar-link", HTMLAnchorElement)
   const announcement = find("avatar-announcement", HTMLParagraphElement)
@@ -140,50 +285,90 @@ const questions = [
   const prefersStill =
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
     connection?.saveData === true
-  const isNight = getSgtHour() >= 22 || getSgtHour() < 6
-
-  status.textContent = getSgtEmoji()
-
+  const isNight = () => getSgtHour() >= 22 || getSgtHour() < 6
+  let reaction: Reaction = "idle"
+  let topic = ""
+  let topicTimer: number | undefined
+  const updateBadge = () => {
+    const emoji = {
+      asleep: "😴",
+      waving: "👋",
+      talking: "💬",
+      snow: "❄️",
+      idle: topic || (avatar && isNight() ? "👀" : getSgtEmoji()),
+    }
+    status.textContent =
+      reaction === "asleep" ? "😴" : topic === "🤔" ? topic : emoji[reaction]
+  }
   // Null until the 3D avatar has loaded, and for visitors who keep the still.
   let avatar: Avatar | null = null
+  updateBadge()
   // Counts answers, so that a new one stops the one still being typed.
   let currentAnswer = 0
+  let typing = false
 
   const pauseAfter = (letter: string): number => {
     if (".?!".includes(letter)) return 240
     return letter === "," ? 130 : 26
   }
 
-  const say = async (text: string, href: string | undefined): Promise<void> => {
+  const say = async (
+    text: string,
+    href?: string,
+    emoji = "💡"
+  ): Promise<void> => {
+    clearTimeout(topicTimer)
+    topic = emoji
+    updateBadge()
     const answer = ++currentAnswer
     announcement.textContent = text
     link.hidden = true
     speech.textContent = prefersStill ? text : ""
+    scroll.scrollTop = 0
+    // Follow the typewriter unless the reader scrolls back up.
+    const atBottom = () =>
+      scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop < 2
     if (!prefersStill) {
+      typing = true
       avatar?.setTalking(true)
       for (const letter of text) {
+        const follow = atBottom()
         speech.textContent += letter
+        if (follow) scroll.scrollTop = scroll.scrollHeight
         avatar?.sayLetter(letter)
         await new Promise((resolve) => setTimeout(resolve, pauseAfter(letter)))
         if (answer !== currentAnswer) return
       }
+      typing = false
       avatar?.setTalking(false)
     }
+    if (emoji !== "🤔") {
+      topicTimer = window.setTimeout(() => {
+        topic = ""
+        updateBadge()
+      }, 4500)
+    }
     if (href) {
+      const follow = !prefersStill && atBottom()
       link.href = href
       link.hidden = false
+      if (follow) scroll.scrollTop = scroll.scrollHeight
     }
   }
 
+  let greeting: string | undefined
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-avatar-answer]"
   )) {
     const { avatarAnswer, avatarHref } = button.dataset
     if (!avatarAnswer) throw new Error("Avatar: a question has no answer")
-    button.addEventListener("click", () => say(avatarAnswer, avatarHref))
+    button.addEventListener("click", () => {
+      greeting = undefined
+      say(avatarAnswer, avatarHref, button.dataset.avatarEmoji)
+    })
   }
 
-  type Reply = { answer: string; link: string | null }
+  type Reply = { answer: string; link: string | null; emoji?: string }
 
   const isReply = (value: unknown): value is Reply =>
     typeof value === "object" &&
@@ -193,11 +378,94 @@ const questions = [
     "link" in value &&
     (value.link === null || typeof value.link === "string")
 
+  const thought = find("avatar-thought", HTMLButtonElement)
+  const local: Reply[] = JSON.parse(thought.dataset.stories!)
+  let pool = local
+  let remaining: Reply[] = []
+  let last = ""
+  try {
+    last = sessionStorage.getItem("mini-max-last") ?? ""
+  } catch {
+    /* Storage is optional. */
+  }
+
+  const surprise = () => {
+    if (!remaining.length) {
+      remaining = pool.filter((item) => item.answer !== last)
+      if (!remaining.length) remaining = [...local]
+    }
+    const index = Math.floor(Math.random() * remaining.length)
+    const [story] = remaining.splice(index, 1)
+    last = story.answer
+    greeting = local.includes(story) ? undefined : story.answer
+    try {
+      sessionStorage.setItem("mini-max-last", last)
+    } catch {
+      /* Storage is optional. */
+    }
+    say(story.answer, story.link ?? undefined, story.emoji)
+  }
+  thought.addEventListener("click", surprise)
+
+  // Don't replace a visitor's answer or interrupt someone typing a question.
+  let engaged = false
+  form.addEventListener("focusin", () => {
+    engaged = true
+  })
+  const greet = () => {
+    if (!engaged && currentAnswer === 0 && !document.hidden) surprise()
+  }
+  if (!post) document.addEventListener("visibilitychange", greet)
+  const welcome = async () => {
+    // On a cold cache the model can take several seconds. Start with a local
+    // story instead, and keep the fresh batch for the next click.
+    const timer = window.setTimeout(greet, 2000)
+    try {
+      const response = await fetch("/api/hello")
+      if (
+        !response.ok ||
+        !response.headers.get("content-type")?.includes("application/json")
+      )
+        return
+      const data: unknown = await response.json()
+      if (Array.isArray(data)) {
+        const fresh = data.filter(isReply)
+        if (fresh.length) {
+          pool = fresh.length > 1 ? fresh : [...fresh, ...local]
+          remaining = []
+        }
+      }
+    } catch {
+      /* Offline or a static preview: use the built-in stories. */
+    } finally {
+      clearTimeout(timer)
+      greet()
+    }
+  }
+  if (post) {
+    // Keep reading quiet. Load the extra stories only if the reader opens chat.
+    panel.addEventListener(
+      "toggle",
+      () => {
+        if (!panel.matches(":popover-open")) return
+        say(
+          "Hi, I'm Mini Max! What would you like to know about this article?",
+          undefined,
+          "📖"
+        )
+        welcome()
+      },
+      { once: true }
+    )
+  } else {
+    welcome()
+  }
+
   const ask = async (question: string): Promise<Reply> => {
     const response = await fetch("/api/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, greeting, post }),
     })
     if (response.status === 429) {
       return {
@@ -224,12 +492,18 @@ const questions = [
     if (!question || askButton.disabled) return
     askButton.disabled = true
     questionInput.value = ""
-    say("Hmm, let me think…", undefined)
+    say("Hmm, let me think…", undefined, "🤔")
+    const pending = currentAnswer
     try {
-      const { answer, link } = await ask(question)
-      say(answer, link ?? undefined)
+      const { answer, link, emoji } = await ask(question)
+      if (pending === currentAnswer) say(answer, link ?? undefined, emoji)
     } catch (error) {
-      say("Sorry, I can't answer right now. Try a question below.", undefined)
+      if (pending === currentAnswer)
+        say(
+          "Sorry, I can't answer right now. Try a question below.",
+          undefined,
+          "😅"
+        )
       throw error
     } finally {
       askButton.disabled = false
@@ -238,20 +512,27 @@ const questions = [
 
   const show3dAvatar = async (): Promise<void> => {
     const { createAvatar } = await import("../lib/avatar3d")
-    const loaded = await createAvatar(canvas, "/avatar.glb")
+    const loaded = await createAvatar(canvas, "/avatar.glb", (state) => {
+      reaction = state
+      updateBadge()
+    })
     const updateSnow = (): void =>
       loaded.setSnowing(document.getElementById("snow") !== null)
     new MutationObserver(updateSnow).observe(document.body, { childList: true })
     updateSnow()
-    loaded.setAsleep(isNight)
-    if (!isNight) loaded.wave()
-    else if (currentAnswer === 0) {
-      speech.textContent =
-        "Zzz… it's late in Singapore. Pick a question to wake me up."
-    }
+    loaded.setAsleep(isNight())
+    if (!isNight()) loaded.wave()
+    if (typing) loaded.setTalking(true)
     avatar = loaded
     canvas.parentElement?.setAttribute("data-ready", "")
   }
 
+  find("avatar-toggle", HTMLButtonElement).addEventListener("click", () =>
+    avatar?.wave()
+  )
+  window.setInterval(() => {
+    avatar?.setAsleep(isNight())
+    updateBadge()
+  }, 60_000)
   if (!prefersStill) window.addEventListener("load", show3dAvatar)
 </script>

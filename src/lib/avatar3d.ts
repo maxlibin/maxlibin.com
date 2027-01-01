@@ -15,6 +15,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 
+export type Reaction = "asleep" | "waving" | "talking" | "snow" | "idle"
+
 export type Avatar = {
   wave: () => void
   setAsleep: (isAsleep: boolean) => void
@@ -103,7 +105,8 @@ const setShape = (meshes: Mesh[], shape: string, amount: number): void => {
 
 export const createAvatar = async (
   canvas: HTMLCanvasElement,
-  modelUrl: string
+  modelUrl: string,
+  onReaction: (reaction: Reaction) => void
 ): Promise<Avatar> => {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
@@ -169,9 +172,23 @@ export const createAvatar = async (
     }
   }
 
+  let previousReaction: Reaction | undefined
   const updatePose = (time: number, seconds: number): void => {
     const asleep = isAsleep && time > awakeUntil
     const waving = time < waveUntil
+    const reaction = asleep
+      ? "asleep"
+      : waving
+        ? "waving"
+        : isTalking
+          ? "talking"
+          : isSnowing
+            ? "snow"
+            : "idle"
+    if (reaction !== previousReaction) {
+      previousReaction = reaction
+      onReaction(reaction)
+    }
     const look = asleep ? { x: 0, y: 0 } : lookTarget(time)
     const mouth = isTalking ? viseme : visemeFor(" ")
     const smile = asleep ? 0 : waving ? 1 : isTalking ? 0.1 : 0.62

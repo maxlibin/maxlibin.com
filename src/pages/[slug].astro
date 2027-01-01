@@ -1,6 +1,7 @@
 ---
 import { existsSync } from "node:fs"
-import { render } from "astro:content"
+import { getCollection, render } from "astro:content"
+import Avatar from "../components/Avatar.astro"
 import Base from "../layouts/Base.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import { getPostsNewestFirst } from "../lib/posts"
@@ -19,6 +20,7 @@ export const getStaticPaths = async () => {
 const { post } = Astro.props
 const { title, date, modified, excerpt } = post.data
 const allPosts = await getPostsNewestFirst()
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order)
 const { Content, headings } = await render(post)
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3)
 
@@ -143,4 +145,5 @@ const postTopics = topicsForPost(post)
   </div>
 
   {tocHeadings.length > 0 && <TableOfContents headings={tocHeadings} />}
+  <Avatar latestPost={allPosts[0]} projects={projects} post={post} />
 </Base>
