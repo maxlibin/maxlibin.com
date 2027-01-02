@@ -1,8 +1,9 @@
 ---
-title: "Running Multiple AI Coding Agents? Give Them Separate Git Worktrees"
+title: "Git Worktrees for AI Coding Agents: A Simple Two-Agent Setup"
 date: 2026-09-29T00:00:00Z
 modified: 2026-09-29T00:00:00Z
 excerpt: "A practical Git worktree setup for running multiple AI coding agents, keeping changes separate, and reviewing their work before merging."
+description: "Run several AI coding agents on one repo with git worktrees: a branch and folder per task, what the running apps still share, and how to review the work."
 ---
 
 In my [post about moving from tmux to Herdr](https://maxlibin.com/im-using-herdr-instead-of-tmux-now/), I wrote about having several AI coding agents open at once. I like being able to see which agent is working and which one needs my attention.
