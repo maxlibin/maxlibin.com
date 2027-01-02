@@ -4,6 +4,7 @@ date: 2027-01-02T19:00:00+08:00
 modified: 2027-01-02T19:00:00+08:00
 excerpt: "Claude Code has skills, subagents, MCP servers, hooks and plugins, and they're easy to mix up. Here's what each one is for, what it costs in context, and why memrig and file-peek ended up as what they are."
 description: "Claude Code skills vs subagents vs MCP servers vs hooks vs plugins: what each is for, what it costs in context, and how to pick which one to build."
+cover: "./claude-code-skills-vs-subagents-vs-mcp-vs-plugins/cover.webp"
 topics: ["ai-coding-agents"]
 ---
 
