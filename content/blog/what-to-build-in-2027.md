@@ -83,7 +83,7 @@ I'd test S$2,000 a month for a defined volume. If quoting faster wins two extra 
 
 My first target would be S$10,000 in monthly revenue. Here's what that takes under the assumptions above.
 
-![To reach S$10,000 in a month, quoting needs 5 workshops at S$2,000, order processing needs 8 distributors at S$1,250, and recovery needs 25 sellers each paying S$400.](./what-to-build-in-2027/customers.svg)
+![To reach S$10,000 in a month, quoting needs 5 workshops at S$2,000, order processing needs 8 distributors at S$1,250, and recovery needs 25 sellers each paying S$400.](./what-to-build-in-2027/customers.png)
 
 Five workshops sounds easier than 25 sellers. But if each workshop needs a different estimating process and a day of my time every week, I've just filled my calendar. The recovery business has the opposite problem. I'd need S$50,000 in successful recoveries every month to earn S$10,000.
 
