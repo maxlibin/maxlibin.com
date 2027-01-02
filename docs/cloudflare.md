@@ -34,7 +34,7 @@ This builds the site and serves it at http://localhost:8787 with the Worker, the
 ### 1. Connect the repo
 
 1. In the Cloudflare dashboard: **Workers & Pages > Create > Import a repository**, then pick `maxlibin/maxlibin.com`.
-2. Project name: `maxlibin` (it must match `name` in `wrangler.jsonc`).
+2. Project name: `maxlibin-com` (it must match `name` in `wrangler.jsonc`).
 3. Build command: `yarn build`. Deploy command: `yarn wrangler deploy`. Root directory: leave empty.
 4. Build variable: `NODE_VERSION` = `22`.
 5. Production branch: `main`.
@@ -45,7 +45,7 @@ In the Worker: **Settings > Variables and Secrets**, add `DEEPSEEK_API_KEY` as a
 
 ### 3. Check the workers.dev address
 
-Open `https://maxlibin.<your-subdomain>.workers.dev/` and check the homepage, a post, `/how-i-use-claude-code-agent-teams/`, a wrong address (should show "Page not found"), and a question to the avatar.
+Open `https://maxlibin-com.<your-subdomain>.workers.dev/` and check the homepage, a post, `/how-i-use-claude-code-agent-teams/`, a wrong address (should show "Page not found"), and a question to the avatar.
 
 ### 4. Copy every DNS record first
 
