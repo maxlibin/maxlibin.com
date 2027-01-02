@@ -4,6 +4,7 @@ date: 2027-01-02T14:45:00+08:00
 modified: 2027-01-02T16:00:00+08:00
 excerpt: "I started with 25 business ideas. The one I’d test first involves a WhatsApp message, a box of gloves and a spreadsheet."
 description: "25 businesses to test in 2027, with Singapore market data, first-customer experiments, pricing examples and a starter prompt for each idea."
+cover: "./what-to-build-in-2027/cover.webp"
 topics: ["vibe-coding"]
 ---
 

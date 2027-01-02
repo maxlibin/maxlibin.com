@@ -4,6 +4,7 @@ date: 2027-01-02T20:00:00+08:00
 modified: 2027-01-02T20:00:00+08:00
 excerpt: "Claude Code hooks run your own commands at fixed points, like before a tool call or after a file edit. Here are six hooks you can copy: auto-format, protect files, block pushes to main, get notified, re-inject context after compaction, and stop Claude from quitting early."
 description: "Claude Code hooks explained with six copyable examples: auto-format edits, protect .env, block git push to main, notifications, compaction and Stop hooks."
+cover: "./claude-code-hooks-practical-examples/cover.webp"
 topics: ["ai-coding-agents"]
 ---
 
