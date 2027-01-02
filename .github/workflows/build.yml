@@ -41,3 +41,12 @@ jobs:
 
       - name: Build site
         run: yarn build
+
+      # Bundles the Worker and reads wrangler.jsonc the way Cloudflare's deploy
+      # does, without uploading anything or needing a Cloudflare key, so a broken
+      # Worker or config fails here instead of on main.
+      - name: Check the Cloudflare Worker bundles
+        run: yarn wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
+        env:
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"

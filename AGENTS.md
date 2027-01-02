@@ -20,7 +20,7 @@ This repository is an Astro-based personal site. Content is file-based; there is
 - `src/lib/topics.ts`: topic hubs (name, title, description, intro, keyword match). Posts join a topic when their title or slug matches; `src/pages/topics/` renders `/topics/` and `/topics/<slug>/`, and posts link to their topics. Add a keyword or a `topics:` frontmatter list when a new post lands in no topic.
 - `scripts/import-wordpress.mjs`: the one-off importer that produced `content/blog/` from the old WordPress site.
 - `.github/workflows/indexnow.yml` + `scripts/indexnow.mjs`: after each push to `main`, wait for the deploy, check the live site sends no noindex, and submit changed post URLs (or the whole sitemap when SEO code changes) to IndexNow. The key file is `public/<key>.txt`; run the workflow by hand with "all" to resubmit everything.
-- `.github/workflows/build.yml`: CI that runs `yarn install --immutable`, `yarn astro check` and `yarn build` on PRs and pushes to `main`.
+- `.github/workflows/build.yml`: CI that runs `yarn install --immutable`, `yarn astro check`, `yarn build` and `yarn wrangler deploy --dry-run` (the Worker bundle, no upload) on PRs and pushes to `main`.
 - `dist/`: generated build output (do not edit manually).
 
 ## Build, Test, and Development Commands
