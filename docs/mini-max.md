@@ -31,13 +31,7 @@ This replaces the site's `approved` blob with the selection and clears the `gree
 
 ### On Cloudflare
 
-When the site runs on Cloudflare Workers (`wrangler.jsonc`), the public selection is the `MINI_MAX_APPROVED` secret. Log in once with `yarn wrangler login`, then:
-
-```sh
-node scripts/mini-max.mjs json | yarn wrangler secret put MINI_MAX_APPROVED
-```
-
-Setting the secret publishes it at once, with no rebuild. The Worker treats a changed selection as a new batch, so the next visit writes fresh greetings. No website route accepts writes here either.
+On Cloudflare Workers (`wrangler.jsonc`) there is no sync: the journal's public facts aren't used. Mini Max's greetings come from the site's recent posts and projects (`/mini-max.json`), DEV headlines and Singapore's temperature, and its answers from the site's Markdown, as on Netlify. The journal stays on this machine either way.
 
 ## How the homepage works
 

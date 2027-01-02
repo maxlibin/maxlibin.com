@@ -7,7 +7,6 @@ import { DurableObject } from "cloudflare:workers"
 import {
   askDeepSeek,
   currentArticle,
-  isRecord,
   isUsage,
   json,
   loadKnowledge,
@@ -22,7 +21,7 @@ import {
   type GreetingCache,
   type Reply,
 } from "../netlify/lib/ask.mts"
-import { compose, topics, type Topic } from "../netlify/lib/muse.mts"
+import { compose, topics } from "../netlify/lib/muse.mts"
 
 type RateLimit = { limit(options: { key: string }): Promise<{ success: boolean }> }
 
@@ -32,8 +31,6 @@ interface Env {
   ASK_LIMIT?: RateLimit
   HELLO_LIMIT?: RateLimit
   DEEPSEEK_API_KEY?: string
-  // JSON from `node scripts/mini-max.mjs json`; see docs/mini-max.md.
-  MINI_MAX_APPROVED?: string
 }
 
 const HOST = "maxlibin.com"
@@ -66,23 +63,15 @@ export class MiniMaxStore extends DurableObject {
 
   // Returns the cached lines, or reserves the hour so only one request calls the
   // model. Other requests meanwhile get [] and the homepage uses its own stories.
-  // A change to the approved facts counts as a new batch.
-  async claimGreetings(
-    now: number,
-    source: string
-  ): Promise<{ lines: Reply[] } | { claimed: true }> {
-    const saved = await this.ctx.storage.get<GreetingCache & { source?: string }>(
-      "greetings"
-    )
-    if (saved && saved.until > now && saved.source === source) {
-      return { lines: saved.lines }
-    }
-    await this.ctx.storage.put("greetings", { until: now + HOUR, lines: [], source })
+  async claimGreetings(now: number): Promise<{ lines: Reply[] } | { claimed: true }> {
+    const saved = await this.ctx.storage.get<GreetingCache>("greetings")
+    if (saved && saved.until > now) return { lines: saved.lines }
+    await this.ctx.storage.put("greetings", { until: now + HOUR, lines: [] })
     return { claimed: true }
   }
 
-  async saveGreetings(lines: Reply[], until: number, source: string) {
-    await this.ctx.storage.put("greetings", { until, lines, source })
+  async saveGreetings(lines: Reply[], until: number) {
+    await this.ctx.storage.put("greetings", { until, lines })
   }
 }
 
@@ -96,18 +85,6 @@ const siteText = (env: Env) => async (path: string) => {
   return response.text()
 }
 
-const approvedFacts = (raw: string): Topic[] => {
-  const facts = parseJson(raw)
-  return Array.isArray(facts)
-    ? facts.filter(
-        (fact): fact is Topic =>
-          isRecord(fact) &&
-          typeof fact.fact === "string" &&
-          (fact.link === null || typeof fact.link === "string")
-      )
-    : []
-}
-
 const limited = async (limit: RateLimit | undefined, ip: string) =>
   limit ? !(await limit.limit({ key: ip })).success : false
 
@@ -117,15 +94,16 @@ async function hello(request: Request, env: Env, ip: string): Promise<Response> 
   const apiKey = env.DEEPSEEK_API_KEY
   if (!apiKey) return Response.json([])
 
-  const source = env.MINI_MAX_APPROVED ?? "[]"
   const now = Date.now()
-  const claim = await store(env).claimGreetings(now, source)
+  const claim = await store(env).claimGreetings(now)
   const noStore = { headers: { "cache-control": "no-store" } }
   if ("lines" in claim) return Response.json(claim.lines, noStore)
 
   let lines: Reply[] = []
   try {
-    const sources = await topics(SITE, approvedFacts(source), async () =>
+    // Greetings come from the site's own recent posts and projects, the weather and
+    // DEV headlines. Netlify also mixed in the journal's synced facts; this host doesn't.
+    const sources = await topics(SITE, [], async () =>
       JSON.parse(await siteText(env)("/mini-max.json"))
     )
     lines = await compose(sources, apiKey)
@@ -133,7 +111,7 @@ async function hello(request: Request, env: Env, ip: string): Promise<Response> 
     console.warn("Mini Max couldn't generate greetings; using site stories")
   }
   // A failed generation backs off for ten minutes.
-  await store(env).saveGreetings(lines, now + (lines.length ? HOUR : 600_000), source)
+  await store(env).saveGreetings(lines, now + (lines.length ? HOUR : 600_000))
   return Response.json(lines, noStore)
 }
 

@@ -15,7 +15,7 @@ The site runs on either host. `netlify.toml` and `netlify/` stay as they are, so
 | Pretty URLs: `/post` 301 to `/post/` | `html_handling: auto-trailing-slash`, with the Worker turning Cloudflare's 307 into a 301 |
 | Netlify's default 404 page | `src/pages/404.astro`, served with a 404 status |
 | `DEEPSEEK_API_KEY` env var | Worker secret `DEEPSEEK_API_KEY` |
-| `approved` blob (`mini-max.mjs sync`) | Worker secret `MINI_MAX_APPROVED` (see `docs/mini-max.md`) |
+| `approved` blob (`mini-max.mjs sync`) | not carried over: greetings use the site's own posts, the weather and DEV headlines |
 
 Any host other than `maxlibin.com` (the workers.dev and preview addresses) gets `X-Robots-Tag: noindex, nofollow`, and every page's canonical link already points at `https://maxlibin.com/`, so the preview can't be indexed as a copy.
 
@@ -34,25 +34,18 @@ This builds the site and serves it at http://localhost:8787 with the Worker, the
 ### 1. Connect the repo
 
 1. In the Cloudflare dashboard: **Workers & Pages > Create > Import a repository**, then pick `maxlibin/maxlibin.com`.
-2. Project name: `maxlibin` (it must match `name` in `wrangler.jsonc`).
+2. Project name: `maxlibin-com` (it must match `name` in `wrangler.jsonc`).
 3. Build command: `yarn build`. Deploy command: `yarn wrangler deploy`. Root directory: leave empty.
 4. Build variable: `NODE_VERSION` = `22`.
 5. Production branch: `main`.
 
-### 2. Add the secrets
+### 2. Add the secret
 
 In the Worker: **Settings > Variables and Secrets**, add `DEEPSEEK_API_KEY` as a secret, with the same value as in Netlify. Check Netlify's **Environment variables** for anything else.
 
-From your Mac, publish Mini Max's public facts once:
-
-```sh
-yarn wrangler login
-node scripts/mini-max.mjs json | yarn wrangler secret put MINI_MAX_APPROVED
-```
-
 ### 3. Check the workers.dev address
 
-Open `https://maxlibin.<your-subdomain>.workers.dev/` and check the homepage, a post, `/how-i-use-claude-code-agent-teams/`, a wrong address (should show "Page not found"), and a question to the avatar.
+Open `https://maxlibin-com.<your-subdomain>.workers.dev/` and check the homepage, a post, `/how-i-use-claude-code-agent-teams/`, a wrong address (should show "Page not found"), and a question to the avatar.
 
 ### 4. Copy every DNS record first
 
