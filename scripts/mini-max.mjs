@@ -62,6 +62,10 @@ switch (command) {
   case "preview":
     console.table(approved())
     break
+  case "json":
+    // For Cloudflare: pipe into `yarn wrangler secret put MINI_MAX_APPROVED`.
+    process.stdout.write(JSON.stringify(approved()))
+    break
   case "sync": {
     const { NETLIFY_SITE_ID: siteID, NETLIFY_AUTH_TOKEN: token } = process.env
     if (!siteID || !token)
@@ -82,7 +86,7 @@ switch (command) {
   }
   default:
     console.log(
-      "Commands: note | share 'public fact' [https://…] | list | remove ID | preview | sync"
+      "Commands: note | share 'public fact' [https://…] | list | remove ID | preview | json | sync"
     )
     process.exitCode = 1
 }

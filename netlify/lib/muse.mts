@@ -51,12 +51,15 @@ async function developerNews(): Promise<Topic[]> {
     }))
 }
 
+// siteJson reads /mini-max.json. The Cloudflare Worker passes a reader that uses
+// its bundled assets, since a Worker can't reliably fetch its own address.
 export async function topics(
   origin: string,
-  approved: Topic[]
+  approved: Topic[],
+  siteJson: () => Promise<unknown> = () => load(`${origin}/mini-max.json`)
 ): Promise<Topic[]> {
   const results = await Promise.allSettled([
-    load(`${origin}/mini-max.json`),
+    siteJson(),
     weather(),
     developerNews(),
   ])

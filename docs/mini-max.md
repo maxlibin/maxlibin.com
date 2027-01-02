@@ -29,7 +29,19 @@ node --env-file-if-exists=.env scripts/mini-max.mjs sync
 
 This replaces the site's `approved` blob with the selection and clears the `greetings` cache. Sync again after removals. It can't retract text already delivered. Use one journal as the source of truth; syncing an empty selection clears the live facts.
 
+### On Cloudflare
+
+When the site runs on Cloudflare Workers (`wrangler.jsonc`), the public selection is the `MINI_MAX_APPROVED` secret. Log in once with `yarn wrangler login`, then:
+
+```sh
+node scripts/mini-max.mjs json | yarn wrangler secret put MINI_MAX_APPROVED
+```
+
+Setting the secret publishes it at once, with no rebuild. The Worker treats a changed selection as a new batch, so the next visit writes fresh greetings. No website route accepts writes here either.
+
 ## How the homepage works
+
+On Cloudflare the same code runs in `cloudflare/worker.ts`, and the daily question count and the greeting cache live in one Durable Object (`MiniMaxStore`) instead of Netlify Blobs. `yarn cf:dev` builds the site and serves it with the Worker; put `DEEPSEEK_API_KEY=...` in an ignored `.dev.vars` file to try the AI answers.
 
 The first `/api/hello` request after expiry combines the public selection with `/mini-max.json` (recent articles and shipped projects), recent DEV headlines and Singapore's air temperature from data.gov.sg. DeepSeek writes one batch of short greetings, cached in Netlify Blobs for an hour. The browser shuffles the lines and avoids immediately repeating the last one in that tab. **Surprise me** cycles through them. `/api/ask` can use the current opening thought for follow-ups only if it matches a cached greeting.
 
