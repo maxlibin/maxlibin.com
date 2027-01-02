@@ -9,6 +9,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "cf:dev": "astro build && wrangler dev",
     "format": "prettier --write \"src/**/*.{astro,ts,tsx,css}\"",
     "import:wordpress": "node scripts/import-wordpress.mjs",
     "avatar": "/Applications/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 --python scripts/avatar.py -- public/avatar.glb && yarn dlx -q @gltf-transform/cli optimize public/avatar.glb public/avatar.glb --compress meshopt --join false --flatten false --simplify false --instance false --palette false"
@@ -35,7 +36,8 @@
     "prettier-plugin-astro": "^1.0.1",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
-    "typescript": "^5.9"
+    "typescript": "^5.9",
+    "wrangler": "^4.177.0"
   },
   "license": "MIT",
   "repository": "https://github.com/maxlibin/maxlibin.com",

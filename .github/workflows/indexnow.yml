@@ -1,6 +1,6 @@
 name: IndexNow
 
-# After a push to master, wait for Netlify to deploy it, check that the live
+# After a push to master, wait for the host (Netlify or Cloudflare) to deploy it, check that the live
 # site isn't blocking search engines, then tell IndexNow engines what changed.
 on:
   push:
