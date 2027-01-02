@@ -1,6 +1,6 @@
 // maxlibin.com on Cloudflare Workers. Static files come from dist/ (see
 // wrangler.jsonc). This script runs first for pages and the API: redirects, the
-// Link and Vary headers, Markdown for agents, the fish tank proxy, and Mini Max's
+// Link and Vary headers, Markdown for agents, the fish tank (from R2), and Mini Max's
 // /api/hello and /api/ask. The shared Mini Max logic lives in server/.
 import { DurableObject } from "cloudflare:workers"
 import {
@@ -22,19 +22,20 @@ import {
 } from "../server/ask.mts"
 import { claimGreetings, finishedGreetings } from "../server/greetings.mts"
 import { compose, topics } from "../server/muse.mts"
+import { FISH_TANK_PREFIX, serveFishTank } from "./fish-tank"
 
 type RateLimit = { limit(options: { key: string }): Promise<{ success: boolean }> }
 
 interface Env {
   ASSETS: { fetch(input: Request | string | URL): Promise<Response> }
   MINI_MAX: DurableObjectNamespace<MiniMaxStore>
+  FISH_TANK: R2Bucket
   ASK_LIMIT?: RateLimit
   HELLO_LIMIT?: RateLimit
   DEEPSEEK_API_KEY?: string
 }
 
 const HOST = "maxlibin.com"
-const FISH_TANK = "https://living-room-fish-tank.netlify.app"
 const LINK_HEADER =
   '</llms.txt>; rel="describedby"; type="text/markdown", </sitemap-index.xml>; rel="sitemap"'
 
@@ -188,26 +189,11 @@ async function route(request: Request, env: Env, url: URL): Promise<Response> {
   if (path === "/side-project-to-glory" || path === "/side-project-to-glory/") {
     return Response.redirect(`${url.origin}/vibe-code-to-glory/`, 301)
   }
-  // The fish tank is built from github.com/maxlibin/threejs-fish-tank with base
-  // "/living-room-fish-tank/" and hosted on its own, because its 3D models are too
-  // large for Workers static assets (25 MiB a file).
+  // The fish tank is served from R2; see cloudflare/fish-tank.ts.
   if (path === "/living-room-fish-tank") {
-    return Response.redirect(`${url.origin}/living-room-fish-tank/`, 301)
+    return Response.redirect(`${url.origin}${FISH_TANK_PREFIX}`, 301)
   }
-  if (path.startsWith("/living-room-fish-tank/")) {
-    const target = FISH_TANK + path.slice("/living-room-fish-tank".length) + url.search
-    try {
-      const upstream = await fetch(target, {
-        method: request.method,
-        headers: { accept: request.headers.get("accept") ?? "*/*" },
-        redirect: "manual",
-      })
-      return new Response(upstream.body, upstream)
-    } catch (error) {
-      console.error("The fish tank host didn't answer", error)
-      return new Response("The fish tank is unavailable right now.", { status: 502 })
-    }
-  }
+  if (path.startsWith(FISH_TANK_PREFIX)) return serveFishTank(request, env.FISH_TANK, path)
   // Crawlers try /sitemap.xml by default; serve the index there.
   if (path === "/sitemap.xml") return env.ASSETS.fetch(assetUrl("/sitemap-index.xml"))
 

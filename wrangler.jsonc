@@ -22,6 +22,9 @@
     "bindings": [{ "name": "MINI_MAX", "class_name": "MiniMaxStore" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MiniMaxStore"] }],
+  // The fish tank at /living-room-fish-tank/ (cloudflare/fish-tank.ts). The bucket
+  // must exist before a deploy; scripts/upload-fish-tank.sh fills it.
+  "r2_buckets": [{ "binding": "FISH_TANK", "bucket_name": "living-room-fish-tank" }],
   // Per-IP burst limits. The daily caps live in MINI_MAX.
   "ratelimits": [
     {
