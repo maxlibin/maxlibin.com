@@ -1,8 +1,9 @@
 ---
-title: "The Code Wars: Antigravity, Cursor, and VS Code Battle for the Future of AI Development"
+title: "Antigravity vs Cursor vs VS Code Copilot: Which AI IDE to Pick"
 date: 2025-11-21T12:53:12Z
 modified: 2025-11-23T06:04:15Z
 excerpt: "The development world is rapidly evolving past simple line completion. The choice of an Integrated Development Environment (IDE) is no longer solely about feature sets. Instead, adopting an IDE today is about choosing a strategic philosophy: augmentation, assistance, or full agentic delegation. We are analyzing the three platforms leading this revolution: the ubiquitous Visual Studio"
+description: "Google Antigravity vs Cursor vs VS Code with Copilot, compared on autonomy, context, stability, pricing and privacy, with a pick for each kind of developer."
 ---
 
 ![vscode vs antigravity vs cursor](./the-code-wars-antigravity-cursor-and-vs-code-battle-for-the-future-of-ai-development/vscode-antigravity-cursor.png)  

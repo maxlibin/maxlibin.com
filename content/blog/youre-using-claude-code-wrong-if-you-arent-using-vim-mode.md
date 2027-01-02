@@ -1,8 +1,9 @@
 ---
-title: "You’re Using Claude Code Wrong (If You Aren’t Using Vim Mode)"
+title: "Claude Code Vim Mode: Turn It On with /vim, Plus a Cheat Sheet"
 date: 2026-05-22T05:28:18Z
 modified: 2026-06-02T17:14:32Z
 excerpt: "Welcome back to maxlibin.com. If you’ve been spending any time with Anthropic’s Claude Code CLI, you already know it is an incredible tool. Having an AI agent live directly in your terminal, capable of navigating your codebase, running tests, and executing commands, is a massive leap forward for developer productivity. But I’m going to be"
+description: "Turn on vim mode in Claude Code with /vim, then edit long prompts faster with the keys that matter: motions, insert mode and operators."
 cover: "./youre-using-claude-code-wrong-if-you-arent-using-vim-mode/5c244cbd-1264-49f4-8925-8ad991f8f36d-1.jpeg"
 ---
 
