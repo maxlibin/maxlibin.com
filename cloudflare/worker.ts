@@ -1,8 +1,7 @@
 // maxlibin.com on Cloudflare Workers. Static files come from dist/ (see
-// wrangler.jsonc). This script runs first for pages and the API so it can do what
-// Netlify did in netlify.toml, netlify/edge-functions and netlify/functions:
-// redirects, the Link and Vary headers, Markdown for agents, the fish tank proxy,
-// and Mini Max's /api/hello and /api/ask.
+// wrangler.jsonc). This script runs first for pages and the API: redirects, the
+// Link and Vary headers, Markdown for agents, the fish tank proxy, and Mini Max's
+// /api/hello and /api/ask. The shared Mini Max logic lives in server/.
 import { DurableObject } from "cloudflare:workers"
 import {
   askDeepSeek,
@@ -20,8 +19,9 @@ import {
   visitorId,
   type GreetingCache,
   type Reply,
-} from "../netlify/lib/ask.mts"
-import { compose, topics } from "../netlify/lib/muse.mts"
+} from "../server/ask.mts"
+import { claimGreetings, finishedGreetings } from "../server/greetings.mts"
+import { compose, topics } from "../server/muse.mts"
 
 type RateLimit = { limit(options: { key: string }): Promise<{ success: boolean }> }
 
@@ -34,12 +34,11 @@ interface Env {
 }
 
 const HOST = "maxlibin.com"
-const HOUR = 3_600_000
 const FISH_TANK = "https://living-room-fish-tank.netlify.app"
 const LINK_HEADER =
   '</llms.txt>; rel="describedby"; type="text/markdown", </sitemap-index.xml>; rel="sitemap"'
 
-// Paths the Markdown negotiation leaves alone, as in the old Netlify edge function.
+// Paths the Markdown negotiation leaves alone: files that aren't pages.
 const NOT_PAGES =
   /\.(md|xml|txt|json|js|css|map|png|jpe?g|gif|svg|webp|ico|webmanifest|woff2?)$/i
 
@@ -61,17 +60,19 @@ export class MiniMaxStore extends DurableObject {
     return (await this.ctx.storage.get<GreetingCache>("greetings")) ?? null
   }
 
-  // Returns the cached lines, or reserves the hour so only one request calls the
-  // model. Other requests meanwhile get [] and the homepage uses its own stories.
+  // See server/greetings.mts: fresh lines, or a reservation for this request.
   async claimGreetings(now: number): Promise<{ lines: Reply[] } | { claimed: true }> {
-    const saved = await this.ctx.storage.get<GreetingCache>("greetings")
-    if (saved && saved.until > now) return { lines: saved.lines }
-    await this.ctx.storage.put("greetings", { until: now + HOUR, lines: [] })
+    const claim = claimGreetings(
+      await this.ctx.storage.get<GreetingCache>("greetings"),
+      now
+    )
+    if ("lines" in claim) return claim
+    await this.ctx.storage.put("greetings", claim.reserve)
     return { claimed: true }
   }
 
-  async saveGreetings(lines: Reply[], until: number) {
-    await this.ctx.storage.put("greetings", { until, lines })
+  async saveGreetings(lines: Reply[], now: number) {
+    await this.ctx.storage.put("greetings", finishedGreetings(lines, now))
   }
 }
 
@@ -102,7 +103,7 @@ async function hello(request: Request, env: Env, ip: string): Promise<Response> 
   let lines: Reply[] = []
   try {
     // Greetings come from the site's own recent posts and projects, the weather and
-    // DEV headlines. Netlify also mixed in the journal's synced facts; this host doesn't.
+    // DEV headlines.
     const sources = await topics(SITE, [], async () =>
       JSON.parse(await siteText(env)("/mini-max.json"))
     )
@@ -110,8 +111,7 @@ async function hello(request: Request, env: Env, ip: string): Promise<Response> 
   } catch {
     console.warn("Mini Max couldn't generate greetings; using site stories")
   }
-  // A failed generation backs off for ten minutes.
-  await store(env).saveGreetings(lines, now + (lines.length ? HOUR : 600_000))
+  await store(env).saveGreetings(lines, now)
   return Response.json(lines, noStore)
 }
 
@@ -188,19 +188,25 @@ async function route(request: Request, env: Env, url: URL): Promise<Response> {
   if (path === "/side-project-to-glory" || path === "/side-project-to-glory/") {
     return Response.redirect(`${url.origin}/vibe-code-to-glory/`, 301)
   }
-  // The fish tank is its own Netlify site (github.com/maxlibin/threejs-fish-tank),
-  // built with base "/living-room-fish-tank/", so its assets stay out of this repo.
+  // The fish tank is built from github.com/maxlibin/threejs-fish-tank with base
+  // "/living-room-fish-tank/" and hosted on its own, because its 3D models are too
+  // large for Workers static assets (25 MiB a file).
   if (path === "/living-room-fish-tank") {
     return Response.redirect(`${url.origin}/living-room-fish-tank/`, 301)
   }
   if (path.startsWith("/living-room-fish-tank/")) {
     const target = FISH_TANK + path.slice("/living-room-fish-tank".length) + url.search
-    const upstream = await fetch(target, {
-      method: request.method,
-      headers: { accept: request.headers.get("accept") ?? "*/*" },
-      redirect: "manual",
-    })
-    return new Response(upstream.body, upstream)
+    try {
+      const upstream = await fetch(target, {
+        method: request.method,
+        headers: { accept: request.headers.get("accept") ?? "*/*" },
+        redirect: "manual",
+      })
+      return new Response(upstream.body, upstream)
+    } catch (error) {
+      console.error("The fish tank host didn't answer", error)
+      return new Response("The fish tank is unavailable right now.", { status: 502 })
+    }
   }
   // Crawlers try /sitemap.xml by default; serve the index there.
   if (path === "/sitemap.xml") return env.ASSETS.fetch(assetUrl("/sitemap-index.xml"))
@@ -212,8 +218,8 @@ async function route(request: Request, env: Env, url: URL): Promise<Response> {
   }
 
   const response = await env.ASSETS.fetch(request)
-  // Cloudflare adds the trailing slash with a temporary 307. Netlify used a
-  // permanent 301, which is what search engines should keep seeing.
+  // Cloudflare adds the trailing slash with a temporary 307. The site has always
+  // answered with a permanent 301, which is what search engines should keep seeing.
   if (response.status === 307) {
     const location = response.headers.get("location")
     if (location) return Response.redirect(new URL(location, url).href, 301)

@@ -2,7 +2,7 @@
 // Max's avatar with a speech bubble. It starts as /avatar-3d.webp, a still of the 3D
 // cartoon Max; once the page has loaded, the live 3D version replaces it, reacts to the
 // visitor and opens with a thought from /api/hello. Three questions have fixed answers;
-// typed ones go to netlify/functions/ask.mts, where an AI answers them. The small badge shows the
+// typed ones go to /api/ask in cloudflare/worker.ts, where an AI answers them. The small badge shows the
 // live 3D reaction, then the topic and Singapore time of day when idle.
 import type { CollectionEntry } from "astro:content"
 

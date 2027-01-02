@@ -78,8 +78,6 @@ yarn-error.log
 # Playwright MCP artifacts
 .playwright-mcp/
 
-# Local Netlify folder
-.netlify
 
 # Local Cloudflare (wrangler) state and secrets
 .wrangler
