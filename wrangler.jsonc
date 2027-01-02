@@ -37,6 +37,6 @@
     }
   ],
   "observability": { "enabled": true }
-  // Secrets, set in the Cloudflare dashboard or with `yarn wrangler secret put`:
-  // DEEPSEEK_API_KEY, and MINI_MAX_APPROVED (see docs/mini-max.md).
+  // Secret, set in the Cloudflare dashboard or with `yarn wrangler secret put`:
+  // DEEPSEEK_API_KEY.
 }
