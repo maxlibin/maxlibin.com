@@ -4,8 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { batch } from "../netlify/functions/hello.mts"
-import { greetings } from "../netlify/lib/muse.mts"
+import { claimGreetings, finishedGreetings, HOUR, RETRY_AFTER } from "../server/greetings.mts"
+import { greetings } from "../server/muse.mts"
 
 test("the sync selection excludes private notes, even after removing public facts", (t) => {
   const home = mkdtempSync(join(tmpdir(), "mini-max-"))
@@ -43,29 +43,22 @@ test("model text can only link to a known source and can't add an extra URL", ()
   ])
 })
 
-test("simultaneous visitors share one generation and later visitors get the cached lines", async () => {
-  let record = null
-  const store = {
-    async getWithMetadata() {
-      return record
-    },
-    async setJSON(_key, data, options) {
-      if (options.onlyIfNew ? record : record?.etag !== options.onlyIfMatch)
-        return { modified: false }
-      record = { data, etag: String(Number(record?.etag ?? 0) + 1) }
-      return { modified: true, etag: record.etag }
-    },
-  }
-  let calls = 0
-  const lines = [{ answer: "Hello", link: null }]
-  const generate = async () => {
-    calls++
-    return lines
-  }
-  await Promise.all([batch(store, generate), batch(store, generate)])
-  assert.deepEqual(await batch(store, generate), lines)
-  assert.equal(calls, 1)
-  record.data.until = 0
-  await batch(store, generate)
-  assert.equal(calls, 2)
+test("one visitor reserves the hour, others get nothing until the lines are saved", () => {
+  const now = 1_000_000
+  const first = claimGreetings(undefined, now)
+  assert.deepEqual(first, { reserve: { until: now + HOUR, lines: [] } })
+  // A second visitor during generation sees the reservation's empty lines.
+  assert.deepEqual(claimGreetings(first.reserve, now + 1), { lines: [] })
+  const lines = [{ answer: "Hello", link: null, emoji: "👋" }]
+  const saved = finishedGreetings(lines, now + 2)
+  assert.deepEqual(claimGreetings(saved, now + 3), { lines })
+  // After the hour, the next visitor reserves a new batch.
+  assert.ok("reserve" in claimGreetings(saved, now + 2 + HOUR))
+})
+
+test("a failed generation backs off for ten minutes", () => {
+  const saved = finishedGreetings([], 0)
+  assert.equal(saved.until, RETRY_AFTER)
+  assert.deepEqual(claimGreetings(saved, RETRY_AFTER - 1), { lines: [] })
+  assert.ok("reserve" in claimGreetings(saved, RETRY_AFTER))
 })

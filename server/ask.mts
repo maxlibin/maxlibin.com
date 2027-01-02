@@ -1,6 +1,6 @@
-// Mini Max's answers, shared by the Netlify function (netlify/functions/ask.mts)
-// and the Cloudflare Worker (cloudflare/worker.ts). Nothing here touches storage:
-// each host keeps the daily counter and the greeting cache in its own store.
+// Mini Max's answers for POST /api/ask, used by cloudflare/worker.ts. Nothing here
+// touches storage: the Worker keeps the daily counter and the greeting cache in
+// its Durable Object.
 import { createHmac } from "node:crypto"
 import { badge, emojiPrompt } from "./emoji.mts"
 

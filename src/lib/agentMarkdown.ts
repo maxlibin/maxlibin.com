@@ -1,5 +1,5 @@
 // Markdown for Agents: plain-text variants of key routes, served as
-// `<route>/index.md` and picked up by netlify/edge-functions/markdown.ts on
+// `<route>/index.md` and picked up by cloudflare/worker.ts on
 // `Accept: text/markdown`.
 import { getImage } from "astro:assets"
 import type { CollectionEntry } from "astro:content"
@@ -86,7 +86,7 @@ ${postListMarkdown(posts)}
 - LinkedIn: https://linkedin.com/in/maxlibin
 - Email: me@maxlibin.com`
 
-// What the homepage avatar knows (netlify/functions/ask.mts): the homepage plus
+// What the homepage avatar knows (/api/ask in cloudflare/worker.ts): the homepage plus
 // what each post is about.
 export const miniMaxMarkdown = (posts: Post[]): string =>
   `${homeMarkdown(posts)}

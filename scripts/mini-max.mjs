@@ -3,7 +3,6 @@ import { mkdirSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
-import { getStore } from "@netlify/blobs"
 
 const [command, arg, url] = process.argv.slice(2)
 process.umask(0o077)
@@ -34,7 +33,7 @@ switch (command) {
     const note = readFileSync(0, "utf8").trim()
     if (!note) throw new Error("Empty note")
     db.prepare("INSERT INTO journal (fact) VALUES (?)").run(note)
-    console.log("Saved locally. This note won't be synced.")
+    console.log("Saved locally. This note stays on this machine.")
     break
   }
   case "share": {
@@ -46,7 +45,7 @@ switch (command) {
     db.prepare(
       "INSERT INTO journal (audience, fact, link) VALUES ('public', ?, ?)"
     ).run(arg.trim(), link?.href ?? null)
-    console.log("Queued locally. Run preview before sync.")
+    console.log("Saved locally as a public fact.")
     break
   }
   case "list":
@@ -57,32 +56,14 @@ switch (command) {
       !db.prepare("DELETE FROM journal WHERE id = ?").run(Number(arg)).changes
     )
       throw new Error("Unknown ID")
-    console.log("Removed locally. Sync again to update Mini Max.")
+    console.log("Removed locally.")
     break
   case "preview":
     console.table(approved())
     break
-  case "sync": {
-    const { NETLIFY_SITE_ID: siteID, NETLIFY_AUTH_TOKEN: token } = process.env
-    if (!siteID || !token)
-      throw new Error("Set NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN locally")
-    const store = getStore({
-      name: "mini-max",
-      siteID,
-      token,
-      consistency: "strong",
-    })
-    const facts = approved()
-    await store.setJSON("approved", facts)
-    await store.delete("greetings")
-    console.log(
-      `Synced ${facts.length} public facts. The next visit will refresh the greetings.`
-    )
-    break
-  }
   default:
     console.log(
-      "Commands: note | share 'public fact' [https://…] | list | remove ID | preview | sync"
+      "Commands: note | share 'public fact' [https://…] | list | remove ID | preview"
     )
     process.exitCode = 1
 }

@@ -1,5 +1,4 @@
-// maxlibin.com on Cloudflare Workers with static assets. Netlify (netlify.toml)
-// keeps working until the DNS moves, so either host can serve the site.
+// maxlibin.com on Cloudflare Workers with static assets. See docs/cloudflare.md.
 // Build: yarn build   Deploy: yarn wrangler deploy   Local: yarn cf:dev
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -23,7 +22,7 @@
     "bindings": [{ "name": "MINI_MAX", "class_name": "MiniMaxStore" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MiniMaxStore"] }],
-  // Per-IP burst limits, as Netlify's rateLimit did. The daily caps live in MINI_MAX.
+  // Per-IP burst limits. The daily caps live in MINI_MAX.
   "ratelimits": [
     {
       "name": "ASK_LIMIT",
