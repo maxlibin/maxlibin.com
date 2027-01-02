@@ -9,7 +9,7 @@ The site is an Astro build in `dist/`, served by the Worker `maxlibin-com` (`wra
 - Serves `/sitemap-index.xml` at `/sitemap.xml`, where crawlers look by default.
 - Adds the `Link` (llms.txt, sitemap) and `Vary: Accept` headers to pages and other files it serves.
 - Markdown for agents: a request with `Accept: text/markdown` gets the page's pre-built `index.md`.
-- Proxies `/living-room-fish-tank/` to the fish tank, which is hosted on its own because its 3D models are bigger than the 25 MiB a file that Workers static assets allow.
+- Serves the fish tank at `/living-room-fish-tank/` from the R2 bucket `living-room-fish-tank` (`cloudflare/fish-tank.ts`), because three of its 3D files are bigger than the 25 MiB a file that Workers static assets allow. It answers range and conditional requests, and caches models and textures for a day.
 - Runs Mini Max's `/api/hello` and `/api/ask` (see `docs/mini-max.md`), with the daily caps in a Durable Object (`MiniMaxStore`) and per-IP burst limits in rate limit bindings.
 - Adds `X-Robots-Tag: noindex, nofollow` on any host other than `maxlibin.com`, so a workers.dev or preview address can't be indexed as a copy. Canonical links always point at `https://maxlibin.com/`.
 
@@ -30,3 +30,15 @@ This builds the site and serves it at http://localhost:8787 with the Worker, the
 ## DNS
 
 The domain's nameservers are Cloudflare's. `maxlibin.com` and `www.maxlibin.com` are custom domains of the Worker. The mail records (Google Workspace MX) and the verification TXT records (Google Search Console, OpenAI) live in the Cloudflare DNS zone; keep them when editing DNS.
+
+## Fish tank
+
+The fish tank's code lives in github.com/maxlibin/threejs-fish-tank. To publish a new build, run this from this repo's root on your Mac, after `yarn wrangler login` once:
+
+```sh
+sh scripts/upload-fish-tank.sh
+```
+
+It clones and builds the fish tank, then uploads all its files (about 350 MB, 112 files) to the bucket. It takes a few minutes. `sh scripts/upload-fish-tank.sh --local` fills the local bucket that `yarn cf:dev` uses.
+
+A deploy fails if the bucket doesn't exist, so create it before deploying a config that binds it. R2's free tier covers 10 GB of storage and 10 million reads a month. A first visit reads up to 112 files, about 350 MB, and downloads from R2 are free.
