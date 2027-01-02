@@ -37,7 +37,7 @@ This builds the site and serves it at http://localhost:8787 with the Worker, the
 2. Project name: `maxlibin` (it must match `name` in `wrangler.jsonc`).
 3. Build command: `yarn build`. Deploy command: `yarn wrangler deploy`. Root directory: leave empty.
 4. Build variable: `NODE_VERSION` = `22`.
-5. Production branch: `master`.
+5. Production branch: `main`.
 
 ### 2. Add the secrets
 
